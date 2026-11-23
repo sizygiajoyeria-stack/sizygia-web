@@ -464,13 +464,18 @@
   function anuncios() {
     var cont = document.querySelector(".anuncios");
     if (!cont) return;
-    var ps = cont.querySelectorAll("p"), i = 0, pausa = false;
-    if (ps.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var pausa = false;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     cont.addEventListener("mouseenter", function () { pausa = true; });
     cont.addEventListener("mouseleave", function () { pausa = false; });
     setInterval(function () {
-      if (pausa || document.hidden) return;
-      ps[i].setAttribute("aria-hidden", "true"); i = (i + 1) % ps.length; ps[i].setAttribute("aria-hidden", "false");
+      // Se leen los mensajes en cada vuelta: la rebaja puede añadir uno después de cargar.
+      var ps = cont.querySelectorAll("p");
+      if (pausa || document.hidden || ps.length < 2) return;
+      var i = 0;
+      ps.forEach(function (x, j) { if (x.getAttribute("aria-hidden") === "false") i = j; });
+      var sig = (i + 1) % ps.length;
+      ps.forEach(function (x, j) { x.setAttribute("aria-hidden", j === sig ? "false" : "true"); });
     }, 5000);
   }
 
