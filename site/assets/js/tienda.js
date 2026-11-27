@@ -8,6 +8,19 @@
   var GRATIS_DESDE = 2; // piezas
   var CLAVE = "sizygia-bolsa";
   var NOMBRES = { sol: "Sol", tierra: "Tierra", luna: "Luna" };
+  // Cómo elegimos las piezas de cada universo (palabras de Alba y Fer).
+  var CRITERIO = {
+    sol: "En Sol elegimos formas irregulares y finas.",
+    tierra: "En Tierra elegimos piezas sencillas que recuerdan a la naturaleza: hojas, flores, árboles, semillas, piedras.",
+    luna: "En Luna elegimos joyas con textura."
+  };
+  // Plazo de entrega: la preparamos en 1 o 2 días laborables y Correos tarda de 3 a 5 más.
+  function sumarLaborables(d, n) { d = new Date(d.getTime()); while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n--; } return d; }
+  function textoEntrega() {
+    var hoy = new Date(), a = sumarLaborables(hoy, 4), b = sumarLaborables(hoy, 7);
+    var dia = function (d, mes) { return d.toLocaleDateString("es-ES", { weekday: "long" }) + " " + d.getDate() + (mes ? " de " + d.toLocaleDateString("es-ES", { month: "long" }) : ""); };
+    return "Sale en 24-48 horas laborables. Si la pides hoy, te llega más o menos entre el " + dia(a, a.getMonth() !== b.getMonth()) + " y el " + dia(b, true) + ".";
+  }
   var FRASES = { sol: "Para quien brilla aunque no lo busque.", tierra: "Para quien lleva el otoño dentro.", luna: "Para las noches que importan." };
   var TIPOS = { Colgante: "colgantes", Pulsera: "pulseras", Pendientes: "pendientes", Anillo: "anillos" };
   var I = {
@@ -126,6 +139,7 @@
     var n = numPiezas();
     var txt = n === 0 ? "Envío gratis desde 2 piezas" : n < GRATIS_DESDE ? "Añade 1 pieza más y el envío es gratis" : "Tu envío es gratis";
     document.querySelectorAll("[data-progreso-texto]").forEach(function (t) { t.textContent = txt; });
+    document.querySelectorAll("[data-entrega]").forEach(function (t) { t.textContent = textoEntrega(); });
     document.querySelectorAll("[data-progreso-lleno]").forEach(function (b) { b.style.transform = "scaleX(" + Math.min(1, n / GRATIS_DESDE) + ")"; });
     document.querySelectorAll(".contador").forEach(function (c) { c.textContent = n; c.setAttribute("data-n", n); });
     document.querySelectorAll("[data-etiqueta-bolsa]").forEach(function (b) { b.setAttribute("aria-label", "Bolsa, " + n + (n === 1 ? " pieza" : " piezas")); });
@@ -339,8 +353,10 @@
       var tipo = ul.hasAttribute("data-tipo-url") ? (q.get("tipo") || "") : (ul.getAttribute("data-tipo") || "");
       var limite = parseInt(ul.getAttribute("data-limite") || "0", 10);
       var excluir = ul.getAttribute("data-excluir");
+      var pmin = parseFloat(ul.getAttribute("data-precio-min") || "0"), pmax = parseFloat(ul.getAttribute("data-precio-max") || "0");
       var lista = piezas.filter(function (p) {
-        return (!uni || p.universo === uni) && (!tipo || TIPOS[p.tipo] === tipo) && p.id !== excluir;
+        return (!uni || p.universo === uni) && (!tipo || TIPOS[p.tipo] === tipo) && p.id !== excluir &&
+          (!pmin || p.precio >= pmin) && (!pmax || p.precio < pmax);
       });
       lista.sort(function (a, b) { return (stock(b) ? 1 : 0) - (stock(a) ? 1 : 0) || (b.destacada ? 1 : 0) - (a.destacada ? 1 : 0); });
       if (limite) lista = lista.slice(0, limite);
@@ -431,11 +447,13 @@
       variantes,
       el("div", { "class": "acciones" }, [anadirBtn, comprar, avisoFicha, wa]),
       el("p", { "class": "aviso-envio", "data-progreso-texto": "" }),
+      el("p", { "class": "entrega", "data-entrega": "" }),
+      el("p", { "class": "nota-regalo", html: "<strong>Para regalar:</strong> va envuelta, con una nota escrita a mano y sin precio dentro. Gratis. <a href=\"/para-regalar\">Cómo funciona</a>" }),
       garantias ? garantias.content.cloneNode(true) : null,
       el("details", { "class": "desplegable", open: "" }, [el("summary", { texto: "Características" }), el("div", { "class": "cont" }, [dl])]),
-      el("details", { "class": "desplegable" }, [el("summary", { texto: "Por qué cuesta lo que cuesta" }), el("div", { "class": "cont" }, [el("p", { texto: "Es de acero 304L: no se oxida, no destiñe y es apto para pieles sensibles. Por eso cuesta algo más que la bisutería de aleación y bastante menos que la plata. No la fabricamos: la seleccionamos entre muchas porque encaja con su universo y con el material que exigimos." })])]),
-      el("details", { "class": "desplegable" }, [el("summary", { texto: "Envíos y devoluciones" }), el("div", { "class": "cont" }, [el("p", { html: "Envío a toda España por 3,95 €, gratis desde 2 piezas. La preparamos en 1 o 2 días y llega en 3 a 5 días laborables más. Tienes 30 días para devolverla. <a href=\"/como-comprar\">Todos los detalles</a>." })])]),
-      el("details", { "class": "desplegable" }, [el("summary", { texto: "Cómo cuidarla" }), el("div", { "class": "cont" }, [el("p", { html: "Agua tibia con jabón neutro y sécala enseguida. Evita el cloro, el agua salada y el perfume directo. <a href=\"/material-y-cuidado\">Guía completa</a>." })])])
+      el("details", { "class": "desplegable" }, [el("summary", { texto: "Por qué cuesta lo que cuesta" }), el("div", { "class": "cont" }, [el("p", { texto: "Es de acero inoxidable 304L: no da alergia, no se pone verde ni negra y aguanta el uso diario. Por eso cuesta algo más que la bisutería de aleación y bastante menos que la plata." }), el("p", { texto: "No la fabricamos: la seleccionamos. " + CRITERIO[p.universo] + " Puede que veas piezas parecidas en otras tiendas; lo nuestro es elegir solo las que encajan con su universo y están hechas en 304L." })])]),
+      el("details", { "class": "desplegable" }, [el("summary", { texto: "Envíos y devoluciones" }), el("div", { "class": "cont" }, [el("p", { html: "Envío a toda España por 3,95 €, gratis desde 2 piezas. La preparamos en 24-48 horas laborables y Correos tarda de 3 a 5 días laborables más. Si es un regalo, va envuelta y con nota escrita a mano, sin coste. Tienes 30 días para devolverla. <a href=\"/como-comprar\">Todos los detalles</a>." })])]),
+      el("details", { "class": "desplegable" }, [el("summary", { texto: "Cómo cuidarla" }), el("div", { "class": "cont" }, [el("p", { html: "Agua tibia con jabón neutro y sécala enseguida. Evita el cloro, el agua salada y el perfume directo. En cinco meses llevándolas, el dorado no ha perdido color; para que siga así, quítatela para la ducha, la piscina y el mar. <a href=\"/material-y-cuidado\">Guía completa</a>." })])])
     ]);
     cont.innerHTML = "";
     cont.appendChild(el("div", { "class": "galeria-envoltorio" }, [gal, p.imagenes.length > 1 ? puntos : null]));
@@ -479,6 +497,26 @@
     }, 5000);
   }
 
+  // Reseñas: solo reales, con permiso. La sección no aparece hasta que hay al menos 3.
+  function resenas() {
+    var sec = document.querySelector("[data-resenas]");
+    if (!sec) return;
+    fetch("/data/resenas.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var lista = d && Array.isArray(d.resenas) ? d.resenas.filter(function (x) { return x.nombre && x.texto; }) : [];
+      if (lista.length < 3) return;
+      var ul = sec.querySelector("ul");
+      lista.forEach(function (x) {
+        var pz = porId(x.pieza);
+        ul.appendChild(el("li", { "class": "resena" }, [
+          x.foto ? el("img", { src: x.foto, alt: "Foto de " + x.nombre + (pz ? " con " + pz.nombre : ""), loading: "lazy", width: "600", height: "750" }) : null,
+          el("blockquote", { texto: x.texto }),
+          el("p", { "class": "resena-quien" }, [el("strong", { texto: x.nombre }), pz ? el("a", { href: "/pieza?p=" + pz.id, texto: pz.nombre }) : null])
+        ]));
+      });
+      sec.hidden = false;
+    }).catch(function () {});
+  }
+
   leer();
   // Página de pedido confirmado: el pago ya está hecho, vaciamos la bolsa.
   if (document.querySelector("[data-vaciar-bolsa]")) { bolsa = []; guardar(); }
@@ -491,7 +529,7 @@
   document.addEventListener("sizygia:pintar", function () { if (piezas.length) pintarListas(); });
   fetch("/data/catalogo.json")
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (d) { piezas = d.piezas; aplicarPromo(d); ficha(); pintarListas(); pintarBolsa(); })
+    .then(function (d) { piezas = d.piezas; aplicarPromo(d); ficha(); pintarListas(); pintarBolsa(); resenas(); })
     .catch(function () {
       document.querySelectorAll("[data-piezas], #ficha").forEach(function (n) { n.innerHTML = ""; n.appendChild(el("p", { "class": "vacio", texto: "No se ha podido cargar el catálogo. Recarga la página o escríbenos por WhatsApp." })); });
     });

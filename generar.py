@@ -9,6 +9,9 @@ TEST = "/test"
 WA = "https://wa.me/34638292643"
 IG = "https://instagram.com/sizygia_"
 MAIL = "sizygia.joyeria@gmail.com"
+# Navidad: último día de pedido para que llegue a tiempo (prepararla 24-48 h + Correos 3 a 5 días laborables)
+NAVIDAD = "15 de diciembre"
+REYES = "22 de diciembre"
 
 # Fotos de ambiente. Antes del 6/12/2026 hay que cambiarlas por /img/... (ver README)
 FOTOS = {
@@ -45,8 +48,8 @@ I_TIERRA = ico('<circle cx="12" cy="12" r="8.5"/><path d="M5 9.5c2.5-1.6 5-1.6 7
 I_LUNA = ico('<path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1Z"/>')
 I_ICONO_U = {"sol": I_SOL, "tierra": I_TIERRA, "luna": I_LUNA}
 GARANTIAS = [
-    (ico('<path d="M12 3c3 3.5 6 6.6 6 10a6 6 0 0 1-12 0c0-3.4 3-6.5 6-10Z"/>'), "Hipoalergénica", "Acero 304L: no se oxida ni destiñe"),
-    (ico('<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17.5" cy="17.5" r="1.6"/>'), "Envío 3,95 €", "Gratis desde 2 piezas"),
+    (ico('<path d="M12 3c3 3.5 6 6.6 6 10a6 6 0 0 1-12 0c0-3.4 3-6.5 6-10Z"/>'), "No da alergia", "Acero 304L: no se pone verde ni negra"),
+    (ico('<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17.5" cy="17.5" r="1.6"/>'), "Sale en 24-48 h", "3,95 €, gratis desde 2 piezas"),
     (ico('<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/>'), "30 días", "Para devolverla sin explicaciones"),
     (ico('<path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6Z"/><path d="M9 12l2 2 4-4"/>'), "Pago seguro", "Con tarjeta (Stripe) o en mano"),
 ]
@@ -76,7 +79,7 @@ def pagina(ruta, titulo, descripcion, cuerpo, universo="", actual="", imagen_og=
     def a(h, t):
         return f'<a href="{h}"{" aria-current=\"page\"" if h == actual else ""}>{t}</a>'
     nav = (a("/joyas", "Joyas") + a("/sol", "Sol") + a("/tierra", "Tierra") + a("/luna", "Luna")
-           + a("/test", "El test") + a("/como-comprar", "Cómo comprar"))
+           + a("/para-regalar", "Para regalar") + a("/test", "El test") + a("/como-comprar", "Cómo comprar"))
     uni = f' data-universo="{universo}"' if universo else ""
     html = f"""<!doctype html>
 <html lang="es">
@@ -102,6 +105,7 @@ def pagina(ruta, titulo, descripcion, cuerpo, universo="", actual="", imagen_og=
   <div class="anuncios" role="region" aria-label="Anuncios">
     <p aria-hidden="false">Envío gratis desde 2 piezas</p>
     <p aria-hidden="true">30 días para devolver, sin explicaciones</p>
+    <p aria-hidden="true">Para regalar: envuelta y con nota escrita a mano, gratis</p>
   </div>
   <header class="cabecera">
     <div class="envoltorio fila">
@@ -156,7 +160,7 @@ def pagina(ruta, titulo, descripcion, cuerpo, universo="", actual="", imagen_og=
       </ul>
       <p class="menu-titulo">Más</p>
       <ul class="menu-lista">
-        <li><a href="{TEST}">¿Qué universo eres?</a></li><li><a href="/como-comprar">Cómo comprar</a></li><li><a href="/sobre">Sobre Sizygia</a></li>
+        <li><a href="/para-regalar">Para regalar</a></li><li><a href="{TEST}">¿Qué universo eres?</a></li><li><a href="/como-comprar">Cómo comprar</a></li><li><a href="/sobre">Sobre Sizygia</a></li>
       </ul>
     </div>
   </aside>
@@ -223,11 +227,18 @@ def portada():
       </div>
     </section>
 
+    <section class="seccion" aria-labelledby="t-resenas" data-resenas hidden>
+      <div class="envoltorio">
+        <div class="seccion-cab"><h2 id="t-resenas">Lo que dicen quienes las llevan</h2><p>Reseñas reales de clientas, con su permiso.</p></div>
+        <ul class="resenas"></ul>
+      </div>
+    </section>
+
     <section class="seccion seccion--superficie" aria-labelledby="t-pagas">
       <div class="envoltorio">
         <div class="seccion-cab"><h2 id="t-pagas">Lo que pagas, explicado</h2><p>Sin letra pequeña. Esto es lo que hay detrás de cada precio.</p></div>
         <dl class="hechos">
-          <div><dt>304L</dt><dd><strong>Acero inoxidable hipoalergénico.</strong> No se oxida ni destiñe. <a class="enlace" href="/material-y-cuidado">Material y cuidado</a></dd></div>
+          <div><dt>304L</dt><dd><strong>Acero inoxidable que no da alergia.</strong> No se pone verde ni negra y aguanta el uso diario. <a class="enlace" href="/material-y-cuidado">Material y cuidado</a></dd></div>
           <div><dt>3,95 €</dt><dd><strong>Envío a toda España.</strong> Gratis desde 2 piezas.</dd></div>
           <div><dt>30 días</dt><dd><strong>Para devolverla sin explicaciones.</strong> <a class="enlace" href="/como-comprar#devoluciones">Cómo devolver</a></dd></div>
           <div><dt>Stripe</dt><dd><strong>Pago seguro con tarjeta.</strong> No vemos ni guardamos tus datos. También en mano, en nuestros puestos.</dd></div>
@@ -341,7 +352,9 @@ def como_comprar():
           <ul>
             <li>Enviamos a toda España: península, Baleares, Canarias, Ceuta y Melilla.</li>
             <li><strong>3,95 €</strong> por pedido. <strong>Gratis desde 2 piezas.</strong></li>
-            <li>Preparamos el pedido en 1 o 2 días laborables y llega en 3 a 5 días laborables más.</li>
+            <li>Preparamos el pedido en 24-48 horas laborables y Correos tarda de 3 a 5 días laborables más.</li>
+            <li><strong>Navidad:</strong> para que llegue antes de Nochebuena, pide antes del {NAVIDAD}. Para Reyes, antes del {REYES}.</li>
+            <li><strong>Si es un regalo,</strong> va envuelto, con una nota escrita a mano y sin precio dentro. Gratis. <a href="/para-regalar">Cómo funciona</a></li>
             <li>Te mandamos el número de seguimiento en cuanto sale.</li>
           </ul>
         </div>
@@ -364,13 +377,13 @@ def como_comprar():
           <h3>¿Qué significan Sol, Tierra y Luna?</h3>
           <p>No son colecciones decorativas: son tres formas de ser. Sol es calidez y presencia; Tierra, raíz y tiempo lento; Luna, misterio e intimidad. No eliges un diseño: eliges qué dice de ti. Si dudas, <a href="{TEST}">haz el test</a>.</p>
           <h3>¿De qué están hechas las piezas?</h3>
-          <p>De acero inoxidable 304L. Es hipoalergénico, no se oxida y no destiñe. <a href="/material-y-cuidado">Más sobre el material</a>.</p>
+          <p>De acero inoxidable 304L. No da alergia, no se pone verde ni negra y aguanta el uso diario. <a href="/material-y-cuidado">Más sobre el material</a>.</p>
           <h3>¿Puedo llevarlas en la ducha, el mar o la piscina?</h3>
-          <p>Aguantan bien el agua de vez en cuando. Para que conserven el brillo, sécalas después y evita el cloro y el agua salada durante mucho rato.</p>
+          <p>Aguantan el agua del día a día, como lavarte las manos o la lluvia. En cinco meses llevándolas, el dorado no ha perdido color. Aun así, para que dure más, quítatelas para la ducha, la piscina y el mar.</p>
           <h3>¿Hacéis envíos fuera de España?</h3>
           <p>De momento, no.</p>
           <h3>¿Diseñáis vosotros las joyas?</h3>
-          <p>No. Las seleccionamos: buscamos cada pieza y solo se queda si encaja con uno de los tres universos y está hecha en acero 304L.</p>
+          <p>No. Las seleccionamos de proveedores: buscamos cada pieza y solo se queda si encaja con uno de los tres universos y está hecha en acero 304L. Puede que veas piezas parecidas en otras tiendas. <a href="/sobre#como-elegimos">Cómo elegimos</a>.</p>
         </div>
       </section>
       <section class="seccion" id="contacto">
@@ -398,7 +411,7 @@ def material():
           <p>Todas nuestras piezas son de <strong>acero inoxidable 304L</strong>. Lo elegimos por tres razones:</p>
           <ul>
             <li><strong>Es hipoalergénico.</strong> Apto para pieles sensibles.</li>
-            <li><strong>No se oxida ni destiñe.</strong> No se oscurece como la plata ni deja ver el metal de debajo con el roce.</li>
+            <li><strong>No se pone verde ni negra.</strong> No se oscurece como la plata. En cinco meses llevándolas, el dorado no ha perdido color.</li>
             <li><strong>Dura.</strong> Apenas se raya y aguanta el uso diario.</li>
           </ul>
           <p class="destacado">Por eso cuesta algo más que la bisutería de aleación y bastante menos que la plata. Es el precio de una joya pensada para llevarse, no para guardarse.</p>
@@ -420,7 +433,7 @@ def material():
           <h3>Qué evitar</h3>
           <ul>
             <li>Lejía, productos abrasivos y estropajos metálicos.</li>
-            <li>Cloro y agua salada durante mucho rato: quítatela antes de la piscina o el mar.</li>
+            <li>La ducha, el cloro y el agua salada: quítatela antes. Así el dorado dura más.</li>
             <li>Perfume y cremas directamente sobre la pieza: póntelos primero y espera unos minutos.</li>
           </ul>
           <h3>Cómo guardarla</h3>
@@ -444,8 +457,15 @@ def sobre():
       </section>
       <section class="seccion fondo-lino">
         <div class="contenedor">
-          <h2>Qué hacemos</h2>
-          <p><strong>Seleccionamos.</strong> No fabricamos ni diseñamos las joyas: las buscamos, las elegimos una a una y solo se quedan las que encajan con un universo y están hechas en acero 304L.</p>
+          <h2 id="como-elegimos">Qué hacemos: seleccionar, no fabricar</h2>
+          <p><strong>No fabricamos ni diseñamos las joyas.</strong> Las compramos a proveedores y las elegimos una a una. Puede que veas piezas parecidas en otras tiendas: no lo escondemos. Lo que hacemos nosotros es elegir.</p>
+          <p>Elegimos según lo que transmite cada universo:</p>
+          <ul>
+            <li><strong>Sol:</strong> formas irregulares y finas.</li>
+            <li><strong>Luna:</strong> joyas con textura.</li>
+            <li><strong>Tierra:</strong> piezas sencillas que recuerdan a la naturaleza: hojas, flores, árboles, semillas, piedras.</li>
+          </ul>
+          <p>Y todas tienen que ser de acero inoxidable 304L. La que no cumple las dos cosas, no entra.</p>
           <p>Sol, Tierra y Luna no son colecciones de temporada, son tres formas de ser. Por eso no sacamos novedades cada semana ni perseguimos tendencias: preferimos pocas piezas que duren.</p>
         </div>
       </section>
@@ -594,6 +614,53 @@ def error404():
     pagina("404.html", "Página no encontrada · Sizygia", "Esta página no existe.", cuerpo)
 
 
+def para_regalar():
+    cuerpo = f"""    <section class="portada portada--regalo" aria-labelledby="t-regalo">
+      <div class="envoltorio">
+        <div class="portada-cab">
+          <h1 id="t-regalo">Para regalar.</h1>
+          <p>Va envuelta, con una nota escrita a mano y sin precio dentro. Sin coste extra.</p>
+          <div class="botones"><a class="boton" href="#hasta-15">Ver ideas</a><a class="enlace-suave" href="{TEST}">¿No sabes cuál? Haz el test pensando en ella</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion seccion--superficie" aria-labelledby="t-fechas">
+      <div class="envoltorio">
+        <div class="seccion-cab"><h2 id="t-fechas">Para que llegue a tiempo</h2><p>La preparamos en 24-48 horas laborables y Correos tarda de 3 a 5 días laborables más.</p></div>
+        <dl class="hechos">
+          <div><dt>{NAVIDAD.split(" ")[0]} dic</dt><dd><strong>Nochebuena.</strong> Pide antes del {NAVIDAD} para tenerla el 24.</dd></div>
+          <div><dt>{REYES.split(" ")[0]} dic</dt><dd><strong>Reyes.</strong> Pide antes del {REYES} para tenerla el 5 de enero.</dd></div>
+          <div><dt>Nota</dt><dd><strong>Escrita a mano.</strong> Al pagar, escribe el mensaje en «Nota de regalo». Si la envías directamente, pon la dirección de quien la recibe.</dd></div>
+          <div><dt>30 días</dt><dd><strong>Si no acierta,</strong> tiene 30 días para devolverla. <a class="enlace" href="/como-comprar#devoluciones">Cómo devolver</a></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-hasta-15" id="hasta-15">
+      <div class="envoltorio">
+        <div class="seccion-cab"><h2 id="t-hasta-15">Menos de 15 €</h2><p>Un detalle que se lleva todos los días.</p></div>
+        <ul class="rejilla" data-piezas data-precio-max="15"></ul>
+      </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-15-25">
+      <div class="envoltorio">
+        <div class="seccion-cab"><h2 id="t-15-25">De 15 a 25 €</h2><p>Con envío gratis si eliges dos piezas.</p></div>
+        <ul class="rejilla" data-piezas data-precio-min="15" data-precio-max="25"></ul>
+      </div>
+    </section>
+
+    <section class="seccion seccion--superficie" aria-labelledby="t-segun">
+      <div class="envoltorio">
+        <div class="seccion-cab"><h2 id="t-segun">O regala según cómo es</h2><p>No elijas un diseño: elige qué dice de ella.</p></div>
+        <div class="triptico">{"".join(f'<a href="/{k}"><img src="{FOTOS[k]}" alt="{u["alt"]}" loading="lazy" width="900" height="1260"><span class="texto-t"><span class="nombre-u">{u["nombre"]}</span><span class="lema-u">{u["lema"]}</span></span></a>' for k, u in UNIVERSOS.items())}</div>
+      </div>
+    </section>"""
+    pagina("para-regalar.html", "Para regalar · Sizygia",
+           f"Joyas de acero 304L para regalar: envueltas, con nota escrita a mano y sin precio dentro, gratis. Para Nochebuena, pide antes del {NAVIDAD}.",
+           cuerpo, actual="/para-regalar")
+
 
 if __name__ == "__main__":
     portada()
@@ -604,6 +671,7 @@ if __name__ == "__main__":
     como_comprar()
     material()
     sobre()
+    para_regalar()
     legal()
     test()
     pedido_confirmado()

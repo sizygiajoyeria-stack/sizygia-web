@@ -70,6 +70,14 @@ export default {
     params.set("cancel_url", `${url.origin}/joyas`);
     params.set("shipping_address_collection[allowed_countries][0]", "ES");
     params.set("phone_number_collection[enabled]", "true");
+    // Regalo: nota opcional que escribimos a mano, y aviso para poner la dirección de quien lo recibe.
+    params.set("custom_fields[0][key]", "nota_regalo");
+    params.set("custom_fields[0][label][type]", "custom");
+    params.set("custom_fields[0][label][custom]", "Nota de regalo, escrita a mano (opcional)");
+    params.set("custom_fields[0][type]", "text");
+    params.set("custom_fields[0][optional]", "true");
+    params.set("custom_fields[0][text][maximum_length]", "200");
+    params.set("custom_text[shipping_address][message]", "Si es un regalo, pon la dirección de quien lo recibe: va envuelto y sin precio dentro.");
     params.set("billing_address_collection", "auto");
 
     const validas = lineas.map((l) => ({

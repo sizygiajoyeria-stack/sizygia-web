@@ -23,7 +23,7 @@
         }
       ],
       "acabado": "Dorado",
-      "medidas": "Cadena de 26 cm. Sol de 3 cm de diámetro.",
+      "medidas": "Cadena de unos 40 cm. Sol de 3 cm de diámetro.",
       "cierre": "Mosquetón",
       "descripcion": "Una cadena fina y un sol de formas curvas, asimétrico y abierto por dentro. Pesa poco a la vista y se nota mucho puesta.",
       "imagenes": [
@@ -96,7 +96,7 @@
         }
       ],
       "acabado": "Dorado con centro satinado",
-      "medidas": "Cadena de 25 cm. Sol de 2 cm de diámetro.",
+      "medidas": "Cadena de unos 40 cm. Sol de 2 cm de diámetro.",
       "cierre": "Mosquetón",
       "descripcion": "Un sol de rayos desiguales alrededor de un centro plano y satinado. Funciona sola o en capas con otras cadenas.",
       "imagenes": [
@@ -119,10 +119,10 @@
           "stock": 5
         }
       ],
-      "acabado": "",
-      "medidas": "",
-      "cierre": "",
-      "descripcion": "",
+      "acabado": "Dorado brillante",
+      "medidas": "Talla ajustable: es abierto por detrás.",
+      "cierre": "Sin cierre (anillo abierto)",
+      "descripcion": "Líneas onduladas que se cruzan y dejan el centro abierto, como luz que entra por una rendija. Es abierto por detrás: lo ajustas con la mano hasta que quede cómodo en tu dedo.",
       "imagenes": [
         "/img/rayos-de-luz-1.jpg",
         "/img/rayos-de-luz-2.jpg"
@@ -201,7 +201,7 @@
         }
       ],
       "acabado": "Cadena dorada con piedra natural",
-      "medidas": "Cadena de 21,5 cm. Piedra de 1,5 cm.",
+      "medidas": "Cadena de unos 40 cm. Piedra de 1,5 cm.",
       "cierre": "Mosquetón",
       "descripcion": "Una piedra natural redonda en tonos carmelita y ámbar, o verde agua. Sus vetas no se repiten: no hay dos iguales.",
       "imagenes": [
