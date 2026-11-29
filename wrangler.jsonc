@@ -14,5 +14,11 @@
       "binding": "RESENAS",
       "id": "0264594e3d444a058a48a4d98b3dd56f"
     }
+  ],
+  "send_email": [
+    {
+      "name": "AVISO",
+      "destination_address": "sizygia.joyeria@gmail.com"
+    }
   ]
 }
