@@ -3,6 +3,7 @@
 // llega por el secreto STRIPE_SECRET_KEY, nunca por el código.
 
 import { manejarResenas } from "./resenas.js";
+import { comprobar, apuntarSesion, MENSAJES } from "./cupones.js";
 
 const MAX_PIEZAS = 20;
 const ENVIO_CENTIMOS = 395;     // 3,95 € con una pieza
@@ -45,6 +46,12 @@ export default {
     if (url.pathname.startsWith("/api/resenas") || url.pathname.startsWith("/api/admin/") || url.pathname.startsWith("/resenas-img/")) {
       const r = await manejarResenas(request, env, url, ctx);
       if (r) return r;
+    }
+
+    // Comprobar un código de envío gratis desde la bolsa
+    if (url.pathname === "/api/codigo" && request.method === "GET") {
+      const c = await comprobar(env, url.searchParams.get("c"));
+      return c.ok ? json({ ok: true, codigo: c.codigo, caduca: c.cupon.caduca }) : json({ ok: false, error: MENSAJES[c.motivo] });
     }
 
     if (url.pathname !== "/api/checkout") {
@@ -110,9 +117,17 @@ export default {
       params.set(`line_items[${i}][price_data][product_data][name]`, pieza.nombre + variante + (rebaja ? ` (${promo.nombre} −${promo.descuento} %)` : ""));
     });
 
-    const gratis = total >= ENVIO_GRATIS_DESDE;
+    // Código de envío gratis (por reseña): solo se gasta si de verdad había que pagar envío.
+    let cupon = null;
+    if (entrada.codigo && total < ENVIO_GRATIS_DESDE) {
+      const c = await comprobar(env, entrada.codigo);
+      if (!c.ok) return json({ error: MENSAJES[c.motivo], codigo: false }, 409);
+      cupon = c;
+      params.set("metadata[codigo_envio]", c.codigo);
+    }
+    const gratis = total >= ENVIO_GRATIS_DESDE || !!cupon;
     params.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
-    params.set("shipping_options[0][shipping_rate_data][display_name]", gratis ? "Envío gratis" : "Envío estándar");
+    params.set("shipping_options[0][shipping_rate_data][display_name]", cupon ? "Envío gratis (gracias por tu reseña)" : gratis ? "Envío gratis" : "Envío estándar");
     params.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", gratis ? "0" : String(ENVIO_CENTIMOS));
     params.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", "eur");
 
@@ -135,6 +150,7 @@ export default {
       console.error("Stripe rechazó la sesión", res.status, sesion?.error?.message);
       return json({ error: "No se pudo iniciar el pago" }, 502);
     }
+    if (cupon) await apuntarSesion(env, cupon.codigo, cupon.cupon, sesion.id);
     return json({ url: sesion.url });
   },
 };

@@ -7,6 +7,7 @@
   var ENVIO = 3.95;
   var GRATIS_DESDE = 2; // piezas
   var CLAVE = "sizygia-bolsa";
+  var CLAVE_CODIGO = "sizygia-codigo-envio"; // código de envío gratis por reseña
   var NOMBRES = { sol: "Sol", tierra: "Tierra", luna: "Luna" };
   // Cómo elegimos las piezas de cada universo (palabras de Alba y Fer).
   var CRITERIO = {
@@ -114,7 +115,45 @@
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(bolsa)); } catch (e) { /* sin almacenamiento: la bolsa dura lo que la página */ } }
   function numPiezas() { return bolsa.reduce(function (s, l) { return s + l.cantidad; }, 0); }
   function subtotal() { return bolsa.reduce(function (s, l) { var p = porId(l.id); return s + (p ? p.precio * l.cantidad : 0); }, 0); }
-  function envio() { return numPiezas() >= GRATIS_DESDE || numPiezas() === 0 ? 0 : ENVIO; }
+  function envio() { return numPiezas() >= GRATIS_DESDE || numPiezas() === 0 || codigo ? 0 : ENVIO; }
+
+  // ——— Código de envío gratis (se recibe al dejar una reseña) ———
+  var codigo = null;
+  try { codigo = localStorage.getItem(CLAVE_CODIGO); } catch (e) { codigo = null; }
+  function guardarCodigo(c) { codigo = c; try { c ? localStorage.setItem(CLAVE_CODIGO, c) : localStorage.removeItem(CLAVE_CODIGO); } catch (e) { /* sin almacenamiento */ } }
+  function codigoParaEnviar(n) { return codigo && n < GRATIS_DESDE ? codigo : null; }
+  function pintarCodigo() {
+    var caja = document.querySelector("[data-codigo]");
+    if (!caja) return;
+    var estado = caja.querySelector("[data-codigo-estado]"), fila = caja.querySelector(".codigo-fila");
+    estado.innerHTML = "";
+    if (!codigo) { fila.hidden = false; return; }
+    fila.hidden = true; caja.open = true;
+    var txt = numPiezas() >= GRATIS_DESDE
+      ? "Con 2 piezas el envío ya es gratis: tu código " + codigo + " se queda guardado para otra compra. "
+      : "Código " + codigo + " aplicado: tu envío es gratis. ";
+    estado.appendChild(document.createTextNode(txt));
+    var q = el("button", { type: "button", "class": "enlace-boton", texto: "Quitar código" });
+    q.addEventListener("click", function () { guardarCodigo(null); pintarBolsa(); var i = caja.querySelector("[data-codigo-input]"); if (i) i.focus(); });
+    estado.appendChild(q);
+  }
+  function prepararCodigo() {
+    var caja = document.querySelector("[data-codigo]");
+    if (!caja) return;
+    var input = caja.querySelector("[data-codigo-input]"), boton = caja.querySelector("[data-codigo-aplicar]"), estado = caja.querySelector("[data-codigo-estado]");
+    function aplicar() {
+      var c = (input.value || "").trim().toUpperCase().replace(/\s+/g, "");
+      if (!c) { estado.textContent = "Escribe tu código."; return; }
+      boton.disabled = true; estado.textContent = "Comprobando…";
+      fetch("/api/codigo?c=" + encodeURIComponent(c)).then(function (r) { return r.json(); }).then(function (d) {
+        if (d.ok) { guardarCodigo(d.codigo); input.value = ""; pintarBolsa(); }
+        else estado.textContent = d.error || "Ese código no es válido.";
+      }).catch(function () { estado.textContent = "No hemos podido comprobarlo. Inténtalo de nuevo."; })
+        .then(function () { boton.disabled = false; });
+    }
+    boton.addEventListener("click", aplicar);
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); aplicar(); } });
+  }
 
   function anadir(id, variante) {
     var p = porId(id);
@@ -137,16 +176,17 @@
 
   function pintarProgreso() {
     var n = numPiezas();
-    var txt = n === 0 ? "Envío gratis desde 2 piezas" : n < GRATIS_DESDE ? "Añade 1 pieza más y el envío es gratis" : "Tu envío es gratis";
+    var txt = n === 0 ? "Envío gratis desde 2 piezas" : n >= GRATIS_DESDE ? "Tu envío es gratis" : codigo ? "Tu envío es gratis con tu código" : "Añade 1 pieza más y el envío es gratis";
     document.querySelectorAll("[data-progreso-texto]").forEach(function (t) { t.textContent = txt; });
     document.querySelectorAll("[data-entrega]").forEach(function (t) { t.textContent = textoEntrega(); });
-    document.querySelectorAll("[data-progreso-lleno]").forEach(function (b) { b.style.transform = "scaleX(" + Math.min(1, n / GRATIS_DESDE) + ")"; });
+    document.querySelectorAll("[data-progreso-lleno]").forEach(function (b) { b.style.transform = "scaleX(" + (codigo && n ? 1 : Math.min(1, n / GRATIS_DESDE)) + ")"; });
     document.querySelectorAll(".contador").forEach(function (c) { c.textContent = n; c.setAttribute("data-n", n); });
     document.querySelectorAll("[data-etiqueta-bolsa]").forEach(function (b) { b.setAttribute("aria-label", "Bolsa, " + n + (n === 1 ? " pieza" : " piezas")); });
   }
 
   function pintarBolsa() {
     pintarProgreso();
+    pintarCodigo();
     var cuerpo = document.querySelector("[data-bolsa-cuerpo]");
     var pie = document.querySelector("[data-bolsa-pie]");
     if (!cuerpo) return;
@@ -218,10 +258,14 @@
     fetch("/api/checkout", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ items: lineas.map(function (l) { return { id: l.id, variante: l.variante, cantidad: l.cantidad }; }) })
+      body: JSON.stringify({
+        items: lineas.map(function (l) { return { id: l.id, variante: l.variante, cantidad: l.cantidad }; }),
+        codigo: codigoParaEnviar(lineas.reduce(function (s, l) { return s + l.cantidad; }, 0))
+      })
     }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (r) {
         if (r.ok && r.d.url) { location.href = r.d.url; return; }
+        if (r.d && r.d.codigo === false) { guardarCodigo(null); pintarBolsa(); respaldo = null; fallo(r.d.error + " Hemos quitado el código: puedes pagar sin él."); return; }
         var m = r.d && r.d.error && r.d.error !== "No se pudo iniciar el pago" ? r.d.error + ". Quítala de la bolsa o escríbenos por WhatsApp." : "No hemos podido abrir el pago. Inténtalo de nuevo en un momento o escríbenos por WhatsApp.";
         fallo(m);
       })
@@ -236,7 +280,7 @@
       var respaldo = null;
       if (bolsa.length === 1 && bolsa[0].cantidad === 1) {
         var p = porId(bolsa[0].id), v = p && p.variantes.filter(function (x) { return x.nombre === bolsa[0].variante; })[0];
-        respaldo = promo ? null : (v && v.stripe) || (p && p.stripe) || null; // los enlaces fijos no llevan la rebaja
+        respaldo = promo || codigo ? null : (v && v.stripe) || (p && p.stripe) || null; // los enlaces fijos no llevan la rebaja
       }
       pagar(bolsa, b, document.querySelector("[data-aviso-pago]"), respaldo);
     });
@@ -431,7 +475,7 @@
     function enlacePago() { var v = p.variantes.filter(function (x) { return x.nombre === elegida; })[0]; return (v && v.stripe) || p.stripe || ""; }
     var avisoFicha = el("p", { "class": "aviso-pago", role: "alert", hidden: "" });
     var comprar = agotada ? null : el("button", { "class": "boton boton--contorno boton--ancho", type: "button", "data-comprar": "", "data-texto": "Comprar ahora con tarjeta", texto: "Comprar ahora con tarjeta" });
-    if (comprar) comprar.addEventListener("click", function () { pagar([{ id: p.id, variante: elegida, cantidad: 1 }], comprar, avisoFicha, promo ? null : enlacePago() || null); });
+    if (comprar) comprar.addEventListener("click", function () { pagar([{ id: p.id, variante: elegida, cantidad: 1 }], comprar, avisoFicha, promo || codigo ? null : enlacePago() || null); });
 
     var dl = el("dl");
     [fila("Material", "Acero inoxidable 304L"), fila("Acabado", p.acabado), fila("Medidas", p.medidas), fila("Cierre", p.cierre), fila("Universo", NOMBRES[p.universo])].forEach(function (f) { if (f) dl.appendChild(f); });
@@ -613,6 +657,7 @@
   anuncios();
   pintarProgreso();
   prepararPagoBolsa();
+  prepararCodigo();
   // El test pide repintar sus piezas cuando ya sabe el universo.
   document.addEventListener("sizygia:pintar", function () { if (piezas.length) pintarListas(); });
   fetch("/data/catalogo.json")

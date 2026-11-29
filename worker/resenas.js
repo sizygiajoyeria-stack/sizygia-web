@@ -6,6 +6,7 @@
 // El nombre y el correo completos nunca se publican y se borran al aprobar o rechazar.
 
 import { EmailMessage } from "cloudflare:email";
+import { darCodigo } from "./cupones.js";
 
 const MAX_FOTOS = 3;
 const MAX_BYTES_FOTO = 2_000_000;   // las fotos llegan ya reducidas desde el navegador
@@ -71,6 +72,7 @@ async function avisar(env, r) {
       `Correo: ${r.correo}`,
       `Compra en Stripe: ${r.stripe === true ? "sí" : r.stripe === false ? "no encontrada" : "no se pudo comprobar"}`,
       `Fotos: ${r.fotos}`,
+      `Código de envío gratis: ${r.codigo || "ninguno"}`,
       "",
       r.texto,
       "",
@@ -141,11 +143,17 @@ async function recibir(request, env, url, ctx) {
     await env.RESENAS.put(`foto:${id}:${i}`, await fotos[i].arrayBuffer(), { metadata: { tipo: fotos[i].type } });
   }
   const stripe = await compraEnStripe(env, correo);
-  const r = { id, fecha: hoyMadrid(), creada: Date.now(), nombre, correo, pieza, estrellas, texto, fotos: fotos.length, stripe };
+  // Agradecimiento: envío gratis en la próxima compra, valore lo que valore. Uno por correo.
+  const cupon = await darCodigo(env, correo);
+  const vigente = cupon && cupon.caduca > Date.now();
+  const r = { id, fecha: hoyMadrid(), creada: Date.now(), nombre, correo, pieza, estrellas, texto, fotos: fotos.length, stripe,
+    codigo: cupon ? cupon.codigo + (cupon.nuevo ? "" : " (ya lo tenía)") : "" };
   await env.RESENAS.put(`pendiente:${id}`, JSON.stringify(r));
   await env.RESENAS.put(claveIp, String(usadas + 1), { expirationTtl: 3600 });
   ctx.waitUntil(avisar(env, r));
-  return json({ ok: true });
+  if (!cupon) return json({ ok: true });
+  if (!vigente) return json({ ok: true, yaUsado: true });
+  return json({ ok: true, codigo: cupon.codigo, caduca: cupon.caduca, repetido: !cupon.nuevo });
 }
 
 async function listar(env, prefijo) {

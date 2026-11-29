@@ -37,7 +37,7 @@
     <section class="seccion opinar" aria-labelledby="t-opinar">
       <div class="envoltorio estrecho">
         <h1 id="t-opinar">Cuéntanos qué tal tu joya</h1>
-        <p class="lema">Tu opinión ayuda a otras personas a elegir. Te llevará un minuto.</p>
+        <p class="lema">Tu opinión ayuda a otras personas a elegir. Te llevará un minuto y, como agradecimiento, te damos envío gratis en tu próxima compra, valores lo que valores.</p>
         <form class="form-opinar" data-opinar novalidate>
           <div class="campo">
             <label for="pieza">¿Qué pieza tienes?</label>
@@ -73,9 +73,16 @@
           <p class="ayuda">Revisamos cada reseña antes de publicarla, sin cambiar lo que escribes. <a href="/legal">Privacidad</a></p>
         </form>
         <div class="opinar-gracias" data-opinar-gracias hidden tabindex="-1">
-          <h2>Gracias</h2>
-          <p>La revisaremos y la publicaremos en unos días.</p>
-          <a class="boton boton--contorno" href="/joyas">Ver las joyas</a>
+          <h2>Gracias por tu opinión</h2>
+          <p>La revisaremos y la publicaremos en unos días, tal como la has escrito.</p>
+          <div class="regalo-codigo" data-codigo-gracias hidden>
+            <p>Guarda este código: tu próximo envío corre de nuestra cuenta.</p>
+            <p class="codigo-grande"><span data-codigo-texto></span></p>
+            <button class="boton boton--contorno" type="button" data-copiar-codigo>Copiar código</button>
+            <p class="ayuda" data-codigo-detalle></p>
+          </div>
+          <p class="ayuda" data-codigo-ya hidden>Ya te dimos tu código de envío gratis con una opinión anterior: es uno por persona.</p>
+          <a class="boton boton--ancho" href="/joyas">Ver las joyas</a>
         </div>
       </div>
     </section>
@@ -132,6 +139,15 @@
     <div class="pie-panel" data-bolsa-pie hidden>
       <p class="nota-bolsa" data-progreso-texto></p>
       <div class="totales"></div>
+      <details class="codigo-bolsa" data-codigo>
+        <summary>¿Tienes un código de envío gratis?</summary>
+        <div class="codigo-fila">
+          <label for="codigo-envio" class="solo-lector">Código de envío gratis</label>
+          <input id="codigo-envio" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ENVIO-XXXXX" maxlength="14" data-codigo-input>
+          <button class="boton boton--contorno" type="button" data-codigo-aplicar>Aplicar</button>
+        </div>
+        <p class="nota-bolsa" data-codigo-estado role="status" aria-live="polite"></p>
+      </details>
       <button class="boton boton--ancho" type="button" data-pagar data-texto="Pagar con tarjeta">Pagar con tarjeta</button>
       <p class="aviso-pago" data-aviso-pago role="alert" hidden></p>
       <p class="nota-bolsa">Pago seguro a través de Stripe. Recibes la confirmación por correo y te enviamos el pedido en 24-48 horas laborables.</p>

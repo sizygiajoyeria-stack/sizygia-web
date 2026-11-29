@@ -52,6 +52,22 @@
     });
   });
 
+  function mostrarCodigo(g, d) {
+    var caja = g.querySelector("[data-codigo-gracias]");
+    caja.querySelector("[data-codigo-texto]").textContent = d.codigo;
+    var fecha = new Date(d.caduca).toLocaleDateString("es-ES", { day: "numeric", month: "long", timeZone: "Europe/Madrid" });
+    caja.querySelector("[data-codigo-detalle]").textContent =
+      (d.repetido ? "Es el mismo código que ya te dimos. " : "") +
+      "Envío gratis en una compra hasta el " + fecha + ". Escríbelo en la bolsa antes de pagar. Es personal y de un solo uso.";
+    try { localStorage.setItem("sizygia-codigo-envio", d.codigo); } catch (e) { /* lo apuntará a mano */ }
+    var b = caja.querySelector("[data-copiar-codigo]");
+    b.addEventListener("click", function () {
+      var hecho = function () { b.textContent = "Copiado"; setTimeout(function () { b.textContent = "Copiar código"; }, 2000); };
+      if (navigator.clipboard) navigator.clipboard.writeText(d.codigo).then(hecho, function () {});
+    });
+    caja.hidden = false;
+  }
+
   function error(msg) { aviso.textContent = msg; aviso.hidden = false; aviso.focus && aviso.scrollIntoView({ block: "center" }); }
 
   form.addEventListener("submit", function (ev) {
@@ -75,6 +91,8 @@
         if (!x.ok) throw new Error(x.d.error || "No se ha podido enviar.");
         form.hidden = true;
         var g = document.querySelector("[data-opinar-gracias]");
+        if (x.d.codigo) mostrarCodigo(g, x.d);
+        else if (x.d.yaUsado) g.querySelector("[data-codigo-ya]").hidden = false;
         g.hidden = false; g.focus();
       })
       .catch(function (e) { error(e.message || "No se ha podido enviar. Prueba otra vez."); })

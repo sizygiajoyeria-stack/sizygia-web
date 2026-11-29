@@ -711,3 +711,21 @@ dialog.visor-foto img { display: block; width: 100%; height: auto; max-height: 8
 .subir-fotos input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
 .subir-fotos:focus-within .boton { outline: 2px solid var(--focus); outline-offset: 2px; }
 
+
+/* ——— Código de envío gratis por reseña ——— */
+.codigo-bolsa { font-size: .9rem; }
+.codigo-bolsa summary { cursor: pointer; color: var(--text-muted); min-height: 2.75rem; display: flex; align-items: center; text-decoration: underline; text-underline-offset: .2em; }
+.codigo-bolsa summary:focus-visible, .enlace-boton:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.codigo-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; margin-bottom: .4rem; }
+.codigo-fila[hidden] { display: none; }
+.codigo-fila input {
+  font: inherit; font-size: 1rem; letter-spacing: .04em; min-height: 2.75rem; padding: 0 .8rem; min-width: 0;
+  border: 1px solid var(--border-input); border-radius: var(--r-sm); background: var(--surface); color: var(--text);
+}
+.codigo-fila input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.codigo-fila .boton { min-height: 2.75rem; padding-inline: 1rem; }
+.enlace-boton { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.regalo-codigo { display: grid; gap: .6rem; justify-items: start; width: 100%; padding: 1.2rem; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+.regalo-codigo[hidden], [data-codigo-ya][hidden] { display: none; }
+.regalo-codigo p { margin: 0; }
+.codigo-grande { font-size: 1.6rem; font-weight: 500; letter-spacing: .08em; font-variant-numeric: tabular-nums; user-select: all; }
