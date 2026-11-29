@@ -2,6 +2,8 @@
 // Los precios salen de site/data/catalogo.json (no del navegador). La clave secreta
 // llega por el secreto STRIPE_SECRET_KEY, nunca por el código.
 
+import { manejarResenas } from "./resenas.js";
+
 const MAX_PIEZAS = 20;
 const ENVIO_CENTIMOS = 395;     // 3,95 € con una pieza
 const ENVIO_GRATIS_DESDE = 2;   // gratis desde 2 piezas
@@ -30,13 +32,19 @@ function centimos(precio, promo, activa) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     // www.sizygia.es → sizygia.es (una sola dirección para buscadores y enlaces)
     if (url.hostname.startsWith("www.")) {
       url.hostname = url.hostname.slice(4);
       return Response.redirect(url.toString(), 301);
+    }
+
+    // Reseñas: envío, publicadas, fotos y panel privado
+    if (url.pathname.startsWith("/api/resenas") || url.pathname.startsWith("/api/admin/") || url.pathname.startsWith("/resenas-img/")) {
+      const r = await manejarResenas(request, env, url, ctx);
+      if (r) return r;
     }
 
     if (url.pathname !== "/api/checkout") {

@@ -75,7 +75,7 @@ UNIVERSOS = {
 }
 
 
-def pagina(ruta, titulo, descripcion, cuerpo, universo="", actual="", imagen_og="https://sizygia.es/img/portada.jpg", extra=""):
+def pagina(ruta, titulo, descripcion, cuerpo, universo="", actual="", imagen_og="https://sizygia.es/img/portada.jpg", extra="", noindex=False):
     def a(h, t):
         return f'<a href="{h}"{" aria-current=\"page\"" if h == actual else ""}>{t}</a>'
     nav = (a("/joyas", "Joyas") + a("/sol", "Sol") + a("/tierra", "Tierra") + a("/luna", "Luna")
@@ -93,7 +93,7 @@ def pagina(ruta, titulo, descripcion, cuerpo, universo="", actual="", imagen_og=
   <meta property="og:image" content="{imagen_og}">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#fbf8f3">
-  <link rel="preload" href="/assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+{'  <meta name="robots" content="noindex, nofollow">\n' if noindex else ''}  <link rel="preload" href="/assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/estilos.css">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -679,6 +679,83 @@ def para_regalar():
            f"Joyas de acero 304L para regalar: envueltas, con nota escrita a mano y sin precio dentro, gratis. Para Nochebuena, pide antes del {NAVIDAD}.",
            cuerpo, actual="/para-regalar")
 
+def opinar():
+    estrellas = "".join(
+        f'<input type="radio" name="estrellas" id="e{n}" value="{n}" required><label for="e{n}" title="{n} de 5">'
+        f'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L10 14.9l-5.3 2.9 1.1-5.9L1.4 7.8l6-.8z"/></svg>'
+        f'<span class="solo-lector">{n} {"estrella" if n == 1 else "estrellas"}</span></label>'
+        for n in range(5, 0, -1))
+    cuerpo = f"""    <section class="seccion opinar" aria-labelledby="t-opinar">
+      <div class="envoltorio estrecho">
+        <h1 id="t-opinar">Cuéntanos qué tal tu joya</h1>
+        <p class="lema">Tu opinión ayuda a otras personas a elegir. Te llevará un minuto.</p>
+        <form class="form-opinar" data-opinar novalidate>
+          <div class="campo">
+            <label for="pieza">¿Qué pieza tienes?</label>
+            <select id="pieza" name="pieza" required data-select-piezas><option value="">Elige la pieza</option></select>
+          </div>
+          <fieldset class="campo campo-estrellas">
+            <legend>¿Cuántas estrellas le das?</legend>
+            <div class="estrellas-elegir">{estrellas}</div>
+          </fieldset>
+          <div class="campo">
+            <label for="texto">Tu reseña</label>
+            <textarea id="texto" name="texto" rows="6" required minlength="10" maxlength="3000" placeholder="Qué te gustó, cómo la llevas, qué te dicen cuando la ves puesta…"></textarea>
+          </div>
+          <div class="campo">
+            <span class="etiqueta-campo" id="t-fotos">Fotos con tu pieza <span class="opcional">(opcional, hasta 3)</span></span>
+            <span class="subir-fotos"><span class="boton boton--contorno" aria-hidden="true">Añadir fotos</span><input id="fotos" name="fotos" type="file" accept="image/*" multiple data-fotos aria-labelledby="t-fotos"></span>
+            <ul class="fotos-previas" data-fotos-previas></ul>
+            <p class="ayuda">Son lo que más confianza da a quien todavía no nos conoce.</p>
+          </div>
+          <div class="campo">
+            <label for="correo">Correo con el que hiciste la compra</label>
+            <input id="correo" name="correo" type="email" autocomplete="email" required>
+            <p class="ayuda">En la reseña solo se verán las primeras letras (por ejemplo, sar***@gmail.com) para que se vea que es una compra real.</p>
+          </div>
+          <div class="campo">
+            <label for="nombre">Tu nombre <span class="opcional">(no se publica)</span></label>
+            <input id="nombre" name="nombre" type="text" autocomplete="given-name" required maxlength="80">
+          </div>
+          <div class="campo-oculto" aria-hidden="true"><label for="web">No rellenes este campo</label><input id="web" name="web" type="text" tabindex="-1" autocomplete="off"></div>
+          <label class="permiso"><input type="checkbox" name="permiso" value="si" required> Doy permiso a Sizygia para publicar mi reseña, mis fotos y las primeras letras de mi correo en sizygia.es y en Instagram.</label>
+          <p class="aviso-form" role="alert" data-aviso-form hidden></p>
+          <button class="boton boton--ancho" type="submit">Enviar reseña</button>
+          <p class="ayuda">Revisamos cada reseña antes de publicarla, sin cambiar lo que escribes. <a href="/legal">Privacidad</a></p>
+        </form>
+        <div class="opinar-gracias" data-opinar-gracias hidden tabindex="-1">
+          <h2>Gracias</h2>
+          <p>La revisaremos y la publicaremos en unos días.</p>
+          <a class="boton boton--contorno" href="/joyas">Ver las joyas</a>
+        </div>
+      </div>
+    </section>"""
+    pagina("opinar.html", "Cuéntanos qué tal tu joya · Sizygia", "Deja tu reseña de una joya Sizygia.",
+           cuerpo, extra='<script src="/assets/js/opinar.js" defer></script>', noindex=True)
+
+
+def resenas_pendientes():
+    cuerpo = """    <section class="seccion panel-resenas">
+      <div class="envoltorio">
+        <h1>Reseñas pendientes</h1>
+        <form class="form-clave" data-clave>
+          <label for="clave">Clave del panel</label>
+          <input id="clave" type="password" autocomplete="current-password" required>
+          <button class="boton" type="submit">Entrar</button>
+          <p class="aviso-form" role="alert" data-aviso-clave hidden></p>
+        </form>
+        <div data-panel hidden>
+          <p class="ayuda">Comprueba que es una compra real antes de marcar «Compra verificada». El nombre y el correo completos se borran al publicar o rechazar.</p>
+          <h2>Pendientes</h2>
+          <ul class="lista-panel" data-pendientes></ul>
+          <h2>Publicadas desde este panel</h2>
+          <ul class="lista-panel" data-publicadas></ul>
+        </div>
+      </div>
+    </section>"""
+    pagina("resenas-pendientes.html", "Reseñas pendientes · Sizygia", "Panel privado.", cuerpo,
+           extra='<script src="/assets/js/panel-resenas.js" defer></script>', noindex=True)
+
 
 if __name__ == "__main__":
     portada()
@@ -690,6 +767,8 @@ if __name__ == "__main__":
     material()
     sobre()
     para_regalar()
+    opinar()
+    resenas_pendientes()
     legal()
     test()
     pedido_confirmado()

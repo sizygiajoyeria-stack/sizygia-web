@@ -524,7 +524,7 @@
   function resenas() {
     var secs = document.querySelectorAll("[data-resenas]");
     if (!secs.length) return;
-    fetch("/data/resenas.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    fetch("/api/resenas").then(function (r) { return r.ok ? r.json() : fetch("/data/resenas.json").then(function (x) { return x.ok ? x.json() : null; }); }).then(function (d) {
       var todas = d && Array.isArray(d.resenas) ? d.resenas.filter(function (x) { return x.autor && x.texto && x.estrellas; }) : [];
       secs.forEach(function (sec) {
         var idPieza = sec.hasAttribute("data-resenas-pieza") ? new URLSearchParams(location.search).get("p") : null;
@@ -553,6 +553,8 @@
         el("p", { "class": "total", texto: textoResenas(lista.length) })
       ]));
       resumen.appendChild(barras);
+      var idP = enFicha ? new URLSearchParams(location.search).get("p") : "";
+      resumen.appendChild(el("a", { "class": "boton boton--contorno escribir-opinion", href: "/opinar" + (idP ? "?p=" + encodeURIComponent(idP) : ""), texto: "Escribir una opinión" }));
       // Filtros
       var conFoto = lista.filter(function (x) { return x.fotos && x.fotos.length; }).length;
       var filtros = sec.querySelector(".resenas-filtros"), ul = sec.querySelector("ul.resenas");

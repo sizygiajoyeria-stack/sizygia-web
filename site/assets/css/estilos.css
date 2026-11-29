@@ -664,3 +664,50 @@ dialog.visor-foto img { display: block; width: 100%; height: auto; max-height: 8
 .valoracion-ficha:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 #opiniones { scroll-margin-top: 5rem; }
 
+/* Formulario de opiniones (/opinar) y panel privado */
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.escribir-opinion { margin-top: 1.4rem; width: 100%; }
+.envoltorio.estrecho { max-width: 40rem; }
+.opinar h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.05; margin: 0 0 .6rem; }
+.opinar .lema { color: var(--text-muted); margin-bottom: 2rem; }
+.form-opinar, .form-clave { display: grid; gap: 1.4rem; }
+.form-opinar .campo { display: grid; gap: .45rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.form-opinar label, .form-opinar legend, .form-opinar .etiqueta-campo, .form-clave label { font-weight: 500; padding: 0; }
+.form-opinar .opcional { font-weight: 400; color: var(--text-muted); }
+.form-opinar input[type="text"], .form-opinar input[type="email"], .form-opinar select, .form-opinar textarea, .form-clave input {
+  width: 100%; font: inherit; color: var(--text); background: var(--blanco); border: 1px solid var(--border-input); border-radius: var(--r-sm); padding: .75rem .9rem; }
+.form-opinar textarea { resize: vertical; min-height: 9rem; }
+.form-opinar input:focus-visible, .form-opinar select:focus-visible, .form-opinar textarea:focus-visible, .form-clave input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.form-opinar .ayuda, .panel-resenas .ayuda { font-size: .85rem; color: var(--text-muted); margin: 0; }
+.estrellas-elegir { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: .25rem; }
+.estrellas-elegir input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.estrellas-elegir label { cursor: pointer; padding: .15rem; border-radius: var(--r-sm); }
+.estrellas-elegir svg { width: 2.2rem; height: 2.2rem; fill: var(--border); transition: fill 120ms ease; }
+.estrellas-elegir input:checked ~ label svg { fill: var(--accent-text); }
+@media (hover: hover) and (pointer: fine) { .estrellas-elegir label:hover svg, .estrellas-elegir label:hover ~ label svg { fill: var(--accent-text); } }
+.estrellas-elegir input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 1px; }
+.form-opinar input[type="file"] { font: inherit; font-size: .9rem; }
+.fotos-previas { list-style: none; margin: 0; padding: 0; display: flex; gap: .6rem; flex-wrap: wrap; }
+.fotos-previas li { display: grid; gap: .3rem; justify-items: start; }
+.fotos-previas img { width: 6rem; height: 6rem; object-fit: cover; border-radius: var(--r-sm); border: 1px solid var(--border); }
+.fotos-previas button { background: none; border: 0; padding: 0; font: inherit; font-size: .8rem; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
+.campo-oculto { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.permiso { display: flex; gap: .6rem; align-items: flex-start; font-size: .95rem; font-weight: 400 !important; }
+.permiso input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; flex: none; accent-color: var(--accent); }
+.aviso-form { margin: 0; padding: .8rem 1rem; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--border-input); }
+.opinar-gracias { display: grid; gap: .8rem; justify-items: start; padding-block: 2rem; }
+.opinar-gracias h2 { font-family: var(--display); font-weight: 400; font-size: 2.4rem; margin: 0; }
+.panel-resenas h1 { font-family: var(--display); font-weight: 400; font-size: 2.6rem; margin: 0 0 1.5rem; }
+.panel-resenas h2 { font-size: 1.2rem; margin: 2.5rem 0 1rem; }
+.form-clave { max-width: 22rem; }
+.lista-panel { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.item-panel { border: 1px solid var(--border); border-radius: var(--r-md); padding: 1.2rem; display: grid; gap: .5rem; background: var(--blanco); }
+.item-panel p { margin: 0; }
+.texto-panel { white-space: pre-line; padding: .8rem; background: var(--surface); border-radius: var(--r-sm); }
+.item-panel .resena-fotos img { width: 8rem; height: 8rem; object-fit: cover; border-radius: var(--r-sm); }
+.acciones-panel { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .4rem; }
+.opinar-gracias[hidden], .form-opinar[hidden], .form-clave[hidden], [data-panel][hidden], .aviso-form[hidden] { display: none; }
+.subir-fotos { position: relative; display: inline-flex; width: fit-content; }
+.subir-fotos input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.subir-fotos:focus-within .boton { outline: 2px solid var(--focus); outline-offset: 2px; }
+

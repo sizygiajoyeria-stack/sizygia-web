@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuéntanos qué tal tu joya · Sizygia</title>
+  <meta name="description" content="Deja tu reseña de una joya Sizygia.">
+  <meta property="og:title" content="Cuéntanos qué tal tu joya · Sizygia">
+  <meta property="og:description" content="Deja tu reseña de una joya Sizygia.">
+  <meta property="og:image" content="https://sizygia.es/img/portada.jpg">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#fbf8f3">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preload" href="/assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/estilos.css">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/marca/apple-touch-icon.png">
+  <script src="/assets/js/tienda.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+  <div class="anuncios" role="region" aria-label="Anuncios">
+    <p aria-hidden="false">Envío gratis desde 2 piezas</p>
+    <p aria-hidden="true">30 días para devolver, sin explicaciones</p>
+    <p aria-hidden="true">Para regalar: envuelta y con nota escrita a mano, gratis</p>
+  </div>
+  <header class="cabecera">
+    <div class="envoltorio fila">
+      <button class="icono-btn solo-movil" type="button" data-abre="panel-menu" aria-controls="panel-menu" aria-expanded="false" aria-label="Menú"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <a class="logo" href="/" aria-label="Sizygia, inicio"><img src="/assets/marca/logo-marron.svg" alt="Sizygia" width="195" height="99"></a>
+      <nav class="nav-escritorio" aria-label="Principal"><a href="/joyas">Joyas</a><a href="/sol">Sol</a><a href="/tierra">Tierra</a><a href="/luna">Luna</a><a href="/para-regalar">Para regalar</a><a href="/test">El test</a><a href="/como-comprar">Cómo comprar</a></nav>
+      <button class="icono-btn bolsa-btn" type="button" data-abre="panel-bolsa" aria-controls="panel-bolsa" aria-expanded="false" data-etiqueta-bolsa aria-label="Bolsa"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="contador" data-n="0" aria-hidden="true">0</span></button>
+    </div>
+  </header>
+  <main id="contenido">
+    <section class="seccion opinar" aria-labelledby="t-opinar">
+      <div class="envoltorio estrecho">
+        <h1 id="t-opinar">Cuéntanos qué tal tu joya</h1>
+        <p class="lema">Tu opinión ayuda a otras personas a elegir. Te llevará un minuto.</p>
+        <form class="form-opinar" data-opinar novalidate>
+          <div class="campo">
+            <label for="pieza">¿Qué pieza tienes?</label>
+            <select id="pieza" name="pieza" required data-select-piezas><option value="">Elige la pieza</option></select>
+          </div>
+          <fieldset class="campo campo-estrellas">
+            <legend>¿Cuántas estrellas le das?</legend>
+            <div class="estrellas-elegir"><input type="radio" name="estrellas" id="e5" value="5" required><label for="e5" title="5 de 5"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L10 14.9l-5.3 2.9 1.1-5.9L1.4 7.8l6-.8z"/></svg><span class="solo-lector">5 estrellas</span></label><input type="radio" name="estrellas" id="e4" value="4" required><label for="e4" title="4 de 5"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L10 14.9l-5.3 2.9 1.1-5.9L1.4 7.8l6-.8z"/></svg><span class="solo-lector">4 estrellas</span></label><input type="radio" name="estrellas" id="e3" value="3" required><label for="e3" title="3 de 5"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L10 14.9l-5.3 2.9 1.1-5.9L1.4 7.8l6-.8z"/></svg><span class="solo-lector">3 estrellas</span></label><input type="radio" name="estrellas" id="e2" value="2" required><label for="e2" title="2 de 5"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L10 14.9l-5.3 2.9 1.1-5.9L1.4 7.8l6-.8z"/></svg><span class="solo-lector">2 estrellas</span></label><input type="radio" name="estrellas" id="e1" value="1" required><label for="e1" title="1 de 5"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L10 14.9l-5.3 2.9 1.1-5.9L1.4 7.8l6-.8z"/></svg><span class="solo-lector">1 estrella</span></label></div>
+          </fieldset>
+          <div class="campo">
+            <label for="texto">Tu reseña</label>
+            <textarea id="texto" name="texto" rows="6" required minlength="10" maxlength="3000" placeholder="Qué te gustó, cómo la llevas, qué te dicen cuando la ves puesta…"></textarea>
+          </div>
+          <div class="campo">
+            <span class="etiqueta-campo" id="t-fotos">Fotos con tu pieza <span class="opcional">(opcional, hasta 3)</span></span>
+            <span class="subir-fotos"><span class="boton boton--contorno" aria-hidden="true">Añadir fotos</span><input id="fotos" name="fotos" type="file" accept="image/*" multiple data-fotos aria-labelledby="t-fotos"></span>
+            <ul class="fotos-previas" data-fotos-previas></ul>
+            <p class="ayuda">Son lo que más confianza da a quien todavía no nos conoce.</p>
+          </div>
+          <div class="campo">
+            <label for="correo">Correo con el que hiciste la compra</label>
+            <input id="correo" name="correo" type="email" autocomplete="email" required>
+            <p class="ayuda">En la reseña solo se verán las primeras letras (por ejemplo, sar***@gmail.com) para que se vea que es una compra real.</p>
+          </div>
+          <div class="campo">
+            <label for="nombre">Tu nombre <span class="opcional">(no se publica)</span></label>
+            <input id="nombre" name="nombre" type="text" autocomplete="given-name" required maxlength="80">
+          </div>
+          <div class="campo-oculto" aria-hidden="true"><label for="web">No rellenes este campo</label><input id="web" name="web" type="text" tabindex="-1" autocomplete="off"></div>
+          <label class="permiso"><input type="checkbox" name="permiso" value="si" required> Doy permiso a Sizygia para publicar mi reseña, mis fotos y las primeras letras de mi correo en sizygia.es y en Instagram.</label>
+          <p class="aviso-form" role="alert" data-aviso-form hidden></p>
+          <button class="boton boton--ancho" type="submit">Enviar reseña</button>
+          <p class="ayuda">Revisamos cada reseña antes de publicarla, sin cambiar lo que escribes. <a href="/legal">Privacidad</a></p>
+        </form>
+        <div class="opinar-gracias" data-opinar-gracias hidden tabindex="-1">
+          <h2>Gracias</h2>
+          <p>La revisaremos y la publicaremos en unos días.</p>
+          <a class="boton boton--contorno" href="/joyas">Ver las joyas</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="pie">
+    <div class="envoltorio">
+      <div class="columnas">
+        <div><img class="pie-logo" src="/assets/marca/logo-marron.svg" alt="Sizygia" width="195" height="99" loading="lazy"><p class="firma">Joyas seleccionadas una a una, para decir quién eres.</p></div>
+        <div><h2>Comprar</h2><ul>
+          <li><a href="/joyas">Todas las joyas</a></li>
+          <li><a href="/sol">Sol</a></li>
+          <li><a href="/tierra">Tierra</a></li>
+          <li><a href="/luna">Luna</a></li>
+          <li><a href="/test">¿Qué universo eres?</a></li>
+        </ul></div>
+        <div><h2>Ayuda</h2><ul>
+          <li><a href="/como-comprar">Cómo comprar</a></li>
+          <li><a href="/como-comprar#envios">Envíos</a></li>
+          <li><a href="/como-comprar#devoluciones">Devoluciones</a></li>
+          <li><a href="/material-y-cuidado">Material y cuidado</a></li>
+          <li><a href="/sobre">Sobre Sizygia</a></li>
+        </ul></div>
+        <div><h2>Hablemos</h2><ul>
+          <li><a href="https://wa.me/34638292643">WhatsApp</a></li>
+          <li><a href="https://instagram.com/sizygia_">Instagram @sizygia_</a></li>
+          <li><a href="mailto:sizygia.joyeria@gmail.com">sizygia.joyeria@gmail.com</a></li>
+        </ul></div>
+      </div>
+      <div class="legal"><p>© 2026 Sizygia</p><p>Acero inoxidable 304L hipoalergénico</p><p><a href="/legal">Aviso legal, privacidad y condiciones</a></p></div>
+    </div>
+  </footer>
+  <div class="velo" aria-hidden="true"></div>
+  <aside class="panel-lateral izquierda" id="panel-menu" role="dialog" aria-modal="true" aria-label="Menú" inert>
+    <div class="cab-panel"><h2>Menú</h2><button class="icono-btn" type="button" data-cierra aria-label="Cerrar menú"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="cuerpo">
+      <p class="menu-titulo">Universos</p>
+      <ul class="menu-lista">
+        <li><a href="/sol"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Sol</a></li><li><a href="/tierra"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M5 9.5c2.5-1.6 5-1.6 7.2 0s4.6 1.6 6.8 0M4.2 14c2.6 1.4 5.2 1.4 7.6 0s4.8-1.4 8 0"/></svg>Tierra</a></li><li><a href="/luna"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1Z"/></svg>Luna</a></li>
+      </ul>
+      <p class="menu-titulo">Joyas</p>
+      <ul class="menu-lista">
+        <li><a href="/joyas">Todas las joyas</a></li>
+        <li><a href="/joyas?tipo=pendientes">Pendientes</a></li><li><a href="/joyas?tipo=colgantes">Colgantes</a></li><li><a href="/joyas?tipo=pulseras">Pulseras</a></li><li><a href="/joyas?tipo=anillos">Anillos</a></li>
+      </ul>
+      <p class="menu-titulo">Más</p>
+      <ul class="menu-lista">
+        <li><a href="/para-regalar">Para regalar</a></li><li><a href="/test">¿Qué universo eres?</a></li><li><a href="/como-comprar">Cómo comprar</a></li><li><a href="/sobre">Sobre Sizygia</a></li>
+      </ul>
+    </div>
+  </aside>
+  <aside class="panel-lateral derecha" id="panel-bolsa" role="dialog" aria-modal="true" aria-label="Tu bolsa" inert>
+    <div class="cab-panel"><h2>Tu bolsa</h2><button class="icono-btn" type="button" data-cierra aria-label="Cerrar bolsa"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="cuerpo" data-bolsa-cuerpo></div>
+    <div class="pie-panel" data-bolsa-pie hidden>
+      <p class="nota-bolsa" data-progreso-texto></p>
+      <div class="totales"></div>
+      <button class="boton boton--ancho" type="button" data-pagar data-texto="Pagar con tarjeta">Pagar con tarjeta</button>
+      <p class="aviso-pago" data-aviso-pago role="alert" hidden></p>
+      <p class="nota-bolsa">Pago seguro a través de Stripe. Recibes la confirmación por correo y te enviamos el pedido en 24-48 horas laborables.</p>
+      <p class="nota-bolsa"><a data-pedir href="https://wa.me/34638292643" target="_blank" rel="noopener">¿Dudas antes de comprar? Escríbenos por WhatsApp</a></p>
+    </div>
+  </aside>
+  <div class="aviso-flotante" role="status" aria-live="polite"></div>
+<script src="/assets/js/opinar.js" defer></script>
+</body>
+</html>

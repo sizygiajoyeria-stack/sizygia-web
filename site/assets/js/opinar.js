@@ -1,0 +1,83 @@
+// Sizygia · Formulario de reseñas (/opinar). Las fotos se reducen en el móvil antes de enviarse.
+(function () {
+  var form = document.querySelector("[data-opinar]");
+  if (!form) return;
+  var t0 = Date.now();
+  var select = form.querySelector("[data-select-piezas]");
+  var inputFotos = form.querySelector("[data-fotos]");
+  var previas = form.querySelector("[data-fotos-previas]");
+  var aviso = form.querySelector("[data-aviso-form]");
+  var boton = form.querySelector('button[type="submit"]');
+  var fotos = []; // Blobs ya reducidos
+
+  fetch("/data/catalogo.json").then(function (r) { return r.json(); }).then(function (d) {
+    var pre = new URLSearchParams(location.search).get("p");
+    d.piezas.forEach(function (p) {
+      var o = document.createElement("option");
+      o.value = p.id; o.textContent = p.nombre;
+      if (p.id === pre) o.selected = true;
+      select.appendChild(o);
+    });
+  });
+
+  function reducir(file) {
+    var max = 1600;
+    var cargar = window.createImageBitmap ? createImageBitmap(file, { imageOrientation: "from-image" }) : Promise.reject();
+    return cargar.then(function (img) {
+      var e = Math.min(1, max / Math.max(img.width, img.height));
+      var c = document.createElement("canvas");
+      c.width = Math.round(img.width * e); c.height = Math.round(img.height * e);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      return new Promise(function (ok) { c.toBlob(ok, "image/jpeg", 0.85); });
+    }).catch(function () { return file.size <= 2000000 ? file : null; });
+  }
+
+  function pintarPrevias() {
+    previas.innerHTML = "";
+    fotos.forEach(function (b, i) {
+      var li = document.createElement("li");
+      var img = document.createElement("img"); img.src = URL.createObjectURL(b); img.alt = "Foto " + (i + 1);
+      var q = document.createElement("button"); q.type = "button"; q.textContent = "Quitar"; q.setAttribute("aria-label", "Quitar foto " + (i + 1));
+      q.addEventListener("click", function () { fotos.splice(i, 1); pintarPrevias(); });
+      li.appendChild(img); li.appendChild(q); previas.appendChild(li);
+    });
+  }
+
+  inputFotos.addEventListener("change", function () {
+    var nuevos = Array.prototype.slice.call(inputFotos.files || []).slice(0, 3 - fotos.length);
+    Promise.all(nuevos.map(reducir)).then(function (bs) {
+      bs.forEach(function (b) { if (b) fotos.push(b); });
+      inputFotos.value = "";
+      pintarPrevias();
+    });
+  });
+
+  function error(msg) { aviso.textContent = msg; aviso.hidden = false; aviso.focus && aviso.scrollIntoView({ block: "center" }); }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    aviso.hidden = true;
+    if (!form.checkValidity()) {
+      var mal = form.querySelector(":invalid");
+      var etiqueta = mal && (mal.closest("fieldset") ? "las estrellas" : (form.querySelector('label[for="' + mal.id + '"]') || {}).textContent);
+      error(mal && mal.name === "permiso" ? "Marca la casilla de permiso para poder publicarla." : "Revisa este campo: " + (etiqueta || "falta algo") + ".");
+      if (mal) mal.focus();
+      return;
+    }
+    var fd = new FormData(form);
+    fd.delete("fotos");
+    fotos.forEach(function (b, i) { fd.append("fotos", b, "foto-" + (i + 1) + ".jpg"); });
+    fd.append("t", String(t0));
+    boton.disabled = true; boton.textContent = "Enviando…";
+    fetch("/api/resenas", { method: "POST", body: fd })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (!x.ok) throw new Error(x.d.error || "No se ha podido enviar.");
+        form.hidden = true;
+        var g = document.querySelector("[data-opinar-gracias]");
+        g.hidden = false; g.focus();
+      })
+      .catch(function (e) { error(e.message || "No se ha podido enviar. Prueba otra vez."); })
+      .then(function () { boton.disabled = false; boton.textContent = "Enviar reseña"; });
+  });
+})();
