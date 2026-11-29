@@ -2,6 +2,17 @@
   "_instrucciones": "Reseñas reales y con permiso. autor va YA enmascarado: con correo, las 3 primeras letras + *** + @dominio (sar***@gmail.com), solo si la persona aceptó el texto nuevo del formulario; si no, inicial + *** + última letra (S***a). verificada: true solo si habéis comprobado el pedido. estrellas de 1 a 5, tal cual las puso. fotos: lista de rutas en site/img/resenas/. La sección aparece cuando hay al menos 3.",
   "resenas": [
     {
+      "autor": "S***h",
+      "verificada": true,
+      "estrellas": 5,
+      "fecha": "2026-11-29",
+      "pieza": "pendientes-sol",
+      "texto": "Me encantan estos pendientes, no pesan nada y quedan genial tanto con outfits de diario come más formales",
+      "fotos": [
+        "/img/resenas/resena-sarah-pendientes-sol.jpg"
+      ]
+    },
+    {
       "autor": "S***a",
       "verificada": true,
       "estrellas": 5,
