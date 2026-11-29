@@ -659,4 +659,8 @@ dialog.visor-foto::backdrop { background: var(--velo-oscuro); }
 dialog.visor-foto img { display: block; width: 100%; height: auto; max-height: 85vh; object-fit: contain; border-radius: var(--r-sm); }
 .visor-cerrar { margin-top: .6rem; background: var(--marfil); color: var(--obsidiana); border: 0; border-radius: var(--r-sm); padding: .5rem 1rem; font: inherit; cursor: pointer; }
 @media (max-width: 900px) { .resenas-caja { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
+.valoracion-ficha { display: inline-flex; align-items: center; gap: .5rem; margin: -.4rem 0 .8rem; font-size: .9rem; color: var(--text-muted); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .valoracion-ficha:hover span { text-decoration: underline; text-underline-offset: .2em; } }
+.valoracion-ficha:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#opiniones { scroll-margin-top: 5rem; }
 

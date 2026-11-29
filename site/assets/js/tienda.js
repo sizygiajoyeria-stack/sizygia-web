@@ -522,11 +522,20 @@
     if (dlg.showModal) dlg.showModal(); else window.open(src, "_blank");
   }
   function resenas() {
-    var sec = document.querySelector("[data-resenas]");
-    if (!sec) return;
+    var secs = document.querySelectorAll("[data-resenas]");
+    if (!secs.length) return;
     fetch("/data/resenas.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      var lista = d && Array.isArray(d.resenas) ? d.resenas.filter(function (x) { return x.autor && x.texto && x.estrellas; }) : [];
-      if (lista.length < 3) return;
+      var todas = d && Array.isArray(d.resenas) ? d.resenas.filter(function (x) { return x.autor && x.texto && x.estrellas; }) : [];
+      secs.forEach(function (sec) {
+        var idPieza = sec.hasAttribute("data-resenas-pieza") ? new URLSearchParams(location.search).get("p") : null;
+        var lista = idPieza ? todas.filter(function (x) { return x.pieza === idPieza; }) : todas.slice();
+        if (lista.length < (idPieza ? 1 : 3)) return;
+        pintarResenas(sec, lista, !!idPieza);
+      });
+    }).catch(function () {});
+  }
+  function textoResenas(n) { return n + (n === 1 ? " opinión" : " opiniones"); }
+  function pintarResenas(sec, lista, enFicha) {
       lista.sort(function (a, b) { return (b.fecha || "").localeCompare(a.fecha || ""); });
       // Resumen: media y reparto reales.
       var media = lista.reduce(function (s, x) { return s + x.estrellas; }, 0) / lista.length;
@@ -541,13 +550,13 @@
       resumen.appendChild(el("div", { "class": "resenas-media" }, [
         el("p", { "class": "nota", texto: media.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }),
         estrellasSvg(media),
-        el("p", { "class": "total", texto: lista.length + " reseñas" })
+        el("p", { "class": "total", texto: textoResenas(lista.length) })
       ]));
       resumen.appendChild(barras);
       // Filtros
       var conFoto = lista.filter(function (x) { return x.fotos && x.fotos.length; }).length;
       var filtros = sec.querySelector(".resenas-filtros"), ul = sec.querySelector("ul.resenas");
-      [["todas", "Más recientes"], ["foto", "Con foto (" + conFoto + ")"]].forEach(function (f, k) {
+      (lista.length > 1 && conFoto ? [["todas", "Más recientes"], ["foto", "Con foto (" + conFoto + ")"]] : []).forEach(function (f, k) {
         var b = el("button", { type: "button", "class": "chip", "aria-pressed": k === 0 ? "true" : "false", texto: f[1] });
         b.addEventListener("click", function () { filtros.querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); pintar(f[0]); });
         filtros.appendChild(b);
@@ -560,7 +569,7 @@
           var li = el("li", { "class": "resena" }, [
             el("p", { "class": "resena-autor" }, [el("strong", { texto: x.autor }), x.verificada ? el("span", { "class": "verificada", texto: "Compra verificada" }) : null]),
             el("p", { "class": "resena-meta" }, [estrellasSvg(x.estrellas), el("span", { texto: fechaCorta(x.fecha) })]),
-            pz ? el("p", { "class": "resena-pieza" }, [document.createTextNode("Pieza: "), el("a", { href: "/pieza?p=" + pz.id, texto: pz.nombre })]) : null,
+            pz && !enFicha ? el("p", { "class": "resena-pieza" }, [document.createTextNode("Pieza: "), el("a", { href: "/pieza?p=" + pz.id, texto: pz.nombre })]) : null,
             texto
           ]);
           if (x.texto.length > 260) {
@@ -584,7 +593,14 @@
       }
       pintar("todas");
       sec.hidden = false;
-    }).catch(function () {});
+      // En la ficha: estrellas junto al precio que llevan a las opiniones.
+      if (enFicha) {
+        var precio = document.querySelector("#ficha .precio");
+        if (precio && !document.querySelector(".valoracion-ficha")) {
+          var enlace = el("a", { "class": "valoracion-ficha", href: "#opiniones" }, [estrellasSvg(media), el("span", { texto: media.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " (" + textoResenas(lista.length) + ")" })]);
+          precio.parentNode.insertBefore(enlace, precio.nextSibling);
+        }
+      }
   }
 
   leer();
