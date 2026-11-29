@@ -1,25 +1,36 @@
 {
-  "_instrucciones": "Reseñas reales y con permiso. Copia un bloque, rellénalo y guarda. pieza es el id de la ficha (por ejemplo colgante-sol). foto es opcional: súbela a site/img/resenas/. La sección aparece en la portada cuando hay al menos 3.",
+  "_instrucciones": "Reseñas reales y con permiso. autor va YA enmascarado: con correo, las 3 primeras letras + *** + @dominio (sar***@gmail.com), solo si la persona aceptó el texto nuevo del formulario; si no, inicial + *** + última letra (S***a). verificada: true solo si habéis comprobado el pedido. estrellas de 1 a 5, tal cual las puso. fotos: lista de rutas en site/img/resenas/. La sección aparece cuando hay al menos 3.",
   "resenas": [
     {
-      "nombre": "Sara",
+      "autor": "S***a",
+      "verificada": true,
+      "estrellas": 5,
+      "fecha": "2026-11-28",
       "pieza": "colgante-sol-irregular",
-      "fecha": "2026-11-28",
-      "foto": "/img/resenas/resena-sara-colgante-sol-irregular.jpg",
-      "texto": "Me tiene absolutamente enamorada!!\n\nEl colgante tiene una forma irregular que le da un toque super moderno.\nLa cadena es finita pero muy resistente y tiene un brillo que destaca muchísimo también, sobre todo con la luz del sol.\nTiene el peso ideal para que no sea molesto para llevar en el día a día.\n\nLo he llevado con todo tipo de looks informales y para salir, y siempre siempre eleva el outfit"
+      "texto": "Me tiene absolutamente enamorada!!\n\nEl colgante tiene una forma irregular que le da un toque super moderno.\nLa cadena es finita pero muy resistente y tiene un brillo que destaca muchísimo también, sobre todo con la luz del sol.\nTiene el peso ideal para que no sea molesto para llevar en el día a día.\n\nLo he llevado con todo tipo de looks informales y para salir, y siempre siempre eleva el outfit",
+      "fotos": [
+        "/img/resenas/resena-sara-colgante-sol-irregular.jpg"
+      ]
     },
     {
-      "nombre": "Sara",
+      "autor": "S***a",
+      "verificada": true,
+      "estrellas": 5,
+      "fecha": "2026-11-28",
       "pieza": "pendientes-sol",
-      "fecha": "2026-11-28",
-      "foto": "/img/resenas/resena-sara-pendientes-sol.jpg",
-      "texto": "Se han convertido en mis pendientes favoritos\n\nTienen un diseño súper detallado, con los rayos ondulados.\nMe encanta que, aunque sean vistosos y tengan buen tamaño, no pesan nada, muy importante para mí para poder llevarlos horas sin que me duelan las orejas.\n\nHacen que cualquier look, por básico que parezca, se vea mucho más arreglado.\n\nUna de mis mejores compras sin duda!"
+      "texto": "Se han convertido en mis pendientes favoritos\n\nTienen un diseño súper detallado, con los rayos ondulados.\nMe encanta que, aunque sean vistosos y tengan buen tamaño, no pesan nada, muy importante para mí para poder llevarlos horas sin que me duelan las orejas.\n\nHacen que cualquier look, por básico que parezca, se vea mucho más arreglado.\n\nUna de mis mejores compras sin duda!",
+      "fotos": [
+        "/img/resenas/resena-sara-pendientes-sol.jpg"
+      ]
     },
     {
-      "nombre": "Alicia",
-      "pieza": "pendientes-gotas-de-luna",
+      "autor": "A***a",
+      "verificada": true,
+      "estrellas": 5,
       "fecha": "2026-11-28",
-      "texto": "Me encantan! Son super cómodos y quedan muy elegantes. Tanto para el día a día como para arreglar."
+      "pieza": "pendientes-gotas-de-luna",
+      "texto": "Me encantan! Son super cómodos y quedan muy elegantes. Tanto para el día a día como para arreglar.",
+      "fotos": []
     }
   ]
 }

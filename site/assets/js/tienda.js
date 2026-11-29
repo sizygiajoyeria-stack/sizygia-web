@@ -497,26 +497,92 @@
     }, 5000);
   }
 
-  // Reseñas: solo reales, con permiso. La sección no aparece hasta que hay al menos 3.
+  // Reseñas: solo reales, con permiso. Formato de tienda: resumen con datos reales, lista, fotos en miniatura.
+  function estrellasSvg(n) {
+    var ns = "http://www.w3.org/2000/svg", w = document.createElement("span");
+    w.className = "estrellas"; w.setAttribute("role", "img"); w.setAttribute("aria-label", n + " de 5 estrellas");
+    for (var k = 1; k <= 5; k++) {
+      var svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 20 20"); svg.setAttribute("aria-hidden", "true");
+      if (k > Math.round(n)) svg.setAttribute("class", "vacia");
+      var pa = document.createElementNS(ns, "path"); pa.setAttribute("d", "M10 1.5l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L10 14.9l-5.3 2.9 1.1-5.9L1.4 7.8l6-.8z");
+      svg.appendChild(pa); w.appendChild(svg);
+    }
+    return w;
+  }
+  function fechaCorta(f) { var d = new Date(f + "T12:00:00"); return isNaN(d) ? "" : d.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }).replace(".", ""); }
+  function visor(src, alt) {
+    var dlg = document.querySelector("dialog.visor-foto");
+    if (!dlg) {
+      dlg = el("dialog", { "class": "visor-foto", "aria-label": "Foto de la reseña" }, [el("img", { alt: "" }), el("button", { "class": "visor-cerrar", type: "button", texto: "Cerrar" })]);
+      dlg.querySelector("button").addEventListener("click", function () { dlg.close(); });
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+      document.body.appendChild(dlg);
+    }
+    var im = dlg.querySelector("img"); im.src = src; im.alt = alt;
+    if (dlg.showModal) dlg.showModal(); else window.open(src, "_blank");
+  }
   function resenas() {
     var sec = document.querySelector("[data-resenas]");
     if (!sec) return;
     fetch("/data/resenas.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      var lista = d && Array.isArray(d.resenas) ? d.resenas.filter(function (x) { return x.nombre && x.texto; }) : [];
+      var lista = d && Array.isArray(d.resenas) ? d.resenas.filter(function (x) { return x.autor && x.texto && x.estrellas; }) : [];
       if (lista.length < 3) return;
-      var ul = sec.querySelector("ul");
-      lista.forEach(function (x) {
-        var pz = porId(x.pieza);
-        ul.appendChild(el("li", { "class": "resena" }, [
-          x.foto ? el("img", { src: x.foto, alt: "Foto de " + x.nombre + (pz ? " con " + pz.nombre : ""), loading: "lazy", width: "600", height: "750" }) : null,
-          (function () {
-            var partes = x.texto.split(/\n\s*\n/), tit = partes[0].length <= 90 && partes.length > 1 ? partes.shift() : null;
-            if (!tit && x.texto.length <= 140) { tit = x.texto; partes = []; }
-            return el("blockquote", {}, [tit ? el("span", { "class": "resena-tit", texto: tit }) : null, partes.length ? document.createTextNode(partes.join("\n\n")) : null]);
-          })(),
-          el("p", { "class": "resena-quien" }, [el("strong", { texto: x.nombre }), pz ? el("a", { href: "/pieza?p=" + pz.id, texto: pz.nombre }) : null])
-        ]));
+      lista.sort(function (a, b) { return (b.fecha || "").localeCompare(a.fecha || ""); });
+      // Resumen: media y reparto reales.
+      var media = lista.reduce(function (s, x) { return s + x.estrellas; }, 0) / lista.length;
+      var resumen = sec.querySelector(".resenas-resumen");
+      var barras = el("ul", { "class": "resenas-reparto", "aria-label": "Reparto de estrellas" });
+      for (var n = 5; n >= 1; n--) {
+        var c = lista.filter(function (x) { return x.estrellas === n; }).length;
+        var fila = el("li", {}, [el("span", { texto: n + (n === 1 ? " estrella" : " estrellas") }), el("span", { "class": "barra" }, [el("span", { "class": "lleno" })]), el("span", { "class": "num", texto: String(c) })]);
+        fila.querySelector(".lleno").style.transform = "scaleX(" + (c / lista.length) + ")";
+        barras.appendChild(fila);
+      }
+      resumen.appendChild(el("div", { "class": "resenas-media" }, [
+        el("p", { "class": "nota", texto: media.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }),
+        estrellasSvg(media),
+        el("p", { "class": "total", texto: lista.length + " reseñas" })
+      ]));
+      resumen.appendChild(barras);
+      // Filtros
+      var conFoto = lista.filter(function (x) { return x.fotos && x.fotos.length; }).length;
+      var filtros = sec.querySelector(".resenas-filtros"), ul = sec.querySelector("ul.resenas");
+      [["todas", "Más recientes"], ["foto", "Con foto (" + conFoto + ")"]].forEach(function (f, k) {
+        var b = el("button", { type: "button", "class": "chip", "aria-pressed": k === 0 ? "true" : "false", texto: f[1] });
+        b.addEventListener("click", function () { filtros.querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); pintar(f[0]); });
+        filtros.appendChild(b);
       });
+      function pintar(modo) {
+        ul.innerHTML = "";
+        lista.filter(function (x) { return modo !== "foto" || (x.fotos && x.fotos.length); }).forEach(function (x) {
+          var pz = porId(x.pieza);
+          var texto = el("p", { "class": "resena-texto", texto: x.texto });
+          var li = el("li", { "class": "resena" }, [
+            el("p", { "class": "resena-autor" }, [el("strong", { texto: x.autor }), x.verificada ? el("span", { "class": "verificada", texto: "Compra verificada" }) : null]),
+            el("p", { "class": "resena-meta" }, [estrellasSvg(x.estrellas), el("span", { texto: fechaCorta(x.fecha) })]),
+            pz ? el("p", { "class": "resena-pieza" }, [document.createTextNode("Pieza: "), el("a", { href: "/pieza?p=" + pz.id, texto: pz.nombre })]) : null,
+            texto
+          ]);
+          if (x.texto.length > 260) {
+            texto.classList.add("recortado");
+            var mas = el("button", { type: "button", "class": "ver-mas", "aria-expanded": "false", texto: "Ver más" });
+            mas.addEventListener("click", function () { var abierto = texto.classList.toggle("recortado") === false; mas.textContent = abierto ? "Ver menos" : "Ver más"; mas.setAttribute("aria-expanded", String(abierto)); });
+            li.appendChild(mas);
+          }
+          if (x.fotos && x.fotos.length) {
+            var fs = el("div", { "class": "resena-fotos" });
+            x.fotos.forEach(function (src, k) {
+              var alt = "Foto de " + x.autor + (pz ? " con " + pz.nombre : "") + (x.fotos.length > 1 ? " (" + (k + 1) + ")" : "");
+              var b = el("button", { type: "button", "aria-label": "Ampliar foto" }, [el("img", { src: src, alt: alt, loading: "lazy", width: "96", height: "96" })]);
+              b.addEventListener("click", function () { visor(src, alt); });
+              fs.appendChild(b);
+            });
+            li.appendChild(fs);
+          }
+          ul.appendChild(li);
+        });
+      }
+      pintar("todas");
       sec.hidden = false;
     }).catch(function () {});
   }
