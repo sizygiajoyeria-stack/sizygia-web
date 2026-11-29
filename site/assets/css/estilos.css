@@ -729,3 +729,19 @@ dialog.visor-foto img { display: block; width: 100%; height: auto; max-height: 8
 .regalo-codigo[hidden], [data-codigo-ya][hidden] { display: none; }
 .regalo-codigo p { margin: 0; }
 .codigo-grande { font-size: 1.6rem; font-weight: 500; letter-spacing: .08em; font-variant-numeric: tabular-nums; user-select: all; }
+
+/* ——— Láminas ——— */
+.precios-laminas { display: grid; gap: .8rem; justify-items: start; padding: 1.2rem 0 2rem; }
+.precios-laminas ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem 2rem; }
+.precios-laminas li { display: grid; gap: .1rem; font-size: .95rem; color: var(--text-muted); }
+.precios-laminas li strong { font-family: var(--display); font-weight: 500; font-size: 2rem; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.precios-laminas p { margin: 0; color: var(--text-muted); }
+.descripcion-lamina { margin: .3rem 0 0; font-size: .92rem; color: var(--text-muted); }
+.rejilla--laminas { scroll-margin-top: 6rem; }
+.rejilla--laminas > li { scroll-margin-top: 6rem; }
+.dos-columnas-lam { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+.dos-columnas-lam img { width: 100%; height: auto; border-radius: var(--r-md); display: block; }
+.dos-columnas-lam h2 { margin-top: 0; }
+@media (max-width: 760px) { .dos-columnas-lam { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
+.sugerencia-lamina { margin: 1rem 0 0; padding: .9rem 1rem; border: 1px dashed var(--border-input); border-radius: var(--r-sm); font-size: .9rem; color: var(--text-muted); }
+.sugerencia-lamina a { color: var(--text); text-underline-offset: .2em; }

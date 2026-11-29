@@ -18,8 +18,14 @@ function json(data, status = 200) {
 
 async function catalogo(env, origen) {
   const res = await env.ASSETS.fetch(new URL("/data/catalogo.json", origen));
-  const { piezas, promo } = await res.json();
-  return { piezas, promo };
+  const { piezas, promo, laminas } = await res.json();
+  return { piezas, promo, laminas };
+}
+
+// Láminas: el precio va por cantidad total (1 = 4,50 €, 2 = 8 €, 3 = 12 €, y de 3 en 3).
+function precioLaminas(n, packs) {
+  const p = (k) => Math.round(Number(packs[String(k)]) * 100);
+  return Math.floor(n / 3) * p(3) + (n % 3 ? p(n % 3) : 0);
 }
 
 // Rebaja temporal: la hora es la del servidor, no la del navegador.
@@ -73,7 +79,8 @@ export default {
     const lineas = Array.isArray(entrada?.items) ? entrada.items : [];
     if (!lineas.length) return json({ error: "La bolsa está vacía" }, 400);
 
-    const { piezas, promo } = await catalogo(env, url.origin);
+    const { piezas, promo, laminas } = await catalogo(env, url.origin);
+    const listaLaminas = (laminas && laminas.piezas) || [];
     const rebaja = promoActiva(promo);
     const total = lineas.reduce((s, l) => s + (Number(l.cantidad) || 0), 0);
     if (total < 1 || total > MAX_PIEZAS) return json({ error: "Cantidad no válida" }, 400);
@@ -95,14 +102,19 @@ export default {
     params.set("custom_text[shipping_address][message]", "Si es un regalo, pon la dirección de quien lo recibe: va envuelto y sin precio dentro.");
     params.set("billing_address_collection", "auto");
 
-    const validas = lineas.map((l) => ({
+    const todas = lineas.map((l) => ({
       pieza: piezas.find((p) => p.id === l.id),
+      lamina: listaLaminas.find((p) => p.id === l.id),
       variante: l.variante,
       cantidad: Math.floor(Number(l.cantidad)),
     }));
-    if (validas.some((v) => !v.pieza || !(v.cantidad >= 1))) {
+    if (todas.some((v) => !(v.pieza || v.lamina) || !(v.cantidad >= 1))) {
       return json({ error: "Pieza no válida" }, 400);
     }
+    const validas = todas.filter((v) => v.pieza);
+    const deLaminas = todas.filter((v) => v.lamina);
+    const nJoyas = validas.reduce((s, v) => s + v.cantidad, 0);
+    const nLaminas = deLaminas.reduce((s, v) => s + v.cantidad, 0);
     const agotada = validas.find(({ pieza, variante }) => {
       const v = pieza.variantes?.find((x) => x.nombre === variante) || pieza.variantes?.[0];
       return v && typeof v.stock === "number" && v.stock < 1;
@@ -116,16 +128,27 @@ export default {
       params.set(`line_items[${i}][price_data][unit_amount]`, String(centimos(pieza.precio, promo, rebaja)));
       params.set(`line_items[${i}][price_data][product_data][name]`, pieza.nombre + variante + (rebaja ? ` (${promo.nombre} −${promo.descuento} %)` : ""));
     });
+    // Todas las láminas van en una línea con el precio del lote, y el detalle de cuáles en el nombre.
+    if (nLaminas) {
+      const i = validas.length;
+      const detalle = deLaminas.map((v) => v.lamina.nombre.replace(/^Lámina /, "") + (v.cantidad > 1 ? ` ×${v.cantidad}` : "")).join(", ");
+      params.set(`line_items[${i}][quantity]`, "1");
+      params.set(`line_items[${i}][price_data][currency]`, "eur");
+      params.set(`line_items[${i}][price_data][unit_amount]`, String(precioLaminas(nLaminas, laminas.packs)));
+      params.set(`line_items[${i}][price_data][product_data][name]`, `${nLaminas} ${nLaminas === 1 ? "lámina" : "láminas"} A5: ${detalle}`);
+    }
 
+    // Envío gratis desde 2 piezas; las láminas cuentan solo si hay alguna joya en el pedido.
+    const gratisPorPiezas = nJoyas >= 1 && total >= ENVIO_GRATIS_DESDE;
     // Código de envío gratis (por reseña): solo se gasta si de verdad había que pagar envío.
     let cupon = null;
-    if (entrada.codigo && total < ENVIO_GRATIS_DESDE) {
+    if (entrada.codigo && !gratisPorPiezas) {
       const c = await comprobar(env, entrada.codigo);
       if (!c.ok) return json({ error: MENSAJES[c.motivo], codigo: false }, 409);
       cupon = c;
       params.set("metadata[codigo_envio]", c.codigo);
     }
-    const gratis = total >= ENVIO_GRATIS_DESDE || !!cupon;
+    const gratis = gratisPorPiezas || !!cupon;
     params.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
     params.set("shipping_options[0][shipping_rate_data][display_name]", cupon ? "Envío gratis (gracias por tu reseña)" : gratis ? "Envío gratis" : "Envío estándar");
     params.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", gratis ? "0" : String(ENVIO_CENTIMOS));

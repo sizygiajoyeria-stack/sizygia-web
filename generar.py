@@ -79,7 +79,7 @@ def pagina(ruta, titulo, descripcion, cuerpo, universo="", actual="", imagen_og=
     def a(h, t):
         return f'<a href="{h}"{" aria-current=\"page\"" if h == actual else ""}>{t}</a>'
     nav = (a("/joyas", "Joyas") + a("/sol", "Sol") + a("/tierra", "Tierra") + a("/luna", "Luna")
-           + a("/para-regalar", "Para regalar") + a("/test", "El test") + a("/como-comprar", "Cómo comprar"))
+           + a("/laminas", "Láminas") + a("/para-regalar", "Para regalar") + a("/test", "El test") + a("/como-comprar", "Cómo comprar"))
     uni = f' data-universo="{universo}"' if universo else ""
     html = f"""<!doctype html>
 <html lang="es">
@@ -127,6 +127,7 @@ def pagina(ruta, titulo, descripcion, cuerpo, universo="", actual="", imagen_og=
           <li><a href="/sol">Sol</a></li>
           <li><a href="/tierra">Tierra</a></li>
           <li><a href="/luna">Luna</a></li>
+          <li><a href="/laminas">Láminas</a></li>
           <li><a href="{TEST}">¿Qué universo eres?</a></li>
         </ul></div>
         <div><h2>Ayuda</h2><ul>
@@ -160,7 +161,7 @@ def pagina(ruta, titulo, descripcion, cuerpo, universo="", actual="", imagen_og=
       </ul>
       <p class="menu-titulo">Más</p>
       <ul class="menu-lista">
-        <li><a href="/para-regalar">Para regalar</a></li><li><a href="{TEST}">¿Qué universo eres?</a></li><li><a href="/como-comprar">Cómo comprar</a></li><li><a href="/sobre">Sobre Sizygia</a></li>
+        <li><a href="/laminas">Láminas</a></li><li><a href="/para-regalar">Para regalar</a></li><li><a href="{TEST}">¿Qué universo eres?</a></li><li><a href="/como-comprar">Cómo comprar</a></li><li><a href="/sobre">Sobre Sizygia</a></li>
       </ul>
     </div>
   </aside>
@@ -678,6 +679,13 @@ def para_regalar():
       </div>
     </section>
 
+    <section class="seccion" aria-labelledby="t-lam-regalo">
+      <div class="envoltorio">
+        <div class="seccion-cab"><h2 id="t-lam-regalo">Y para acompañarla, una lámina</h2><p>Dibujadas por nosotros, en A5. Una por 4,50 € o las tres por 12 €, y con una joya en la bolsa cuentan para el envío gratis.</p></div>
+        <p><a class="boton boton--contorno" href="/laminas">Ver las láminas</a></p>
+      </div>
+    </section>
+
     <section class="seccion seccion--superficie" aria-labelledby="t-segun">
       <div class="envoltorio">
         <div class="seccion-cab"><h2 id="t-segun">O regala según cómo es</h2><p>No elijas un diseño: elige qué dice de ella.</p></div>
@@ -687,6 +695,40 @@ def para_regalar():
     pagina("para-regalar.html", "Para regalar · Sizygia",
            f"Joyas de acero 304L para regalar: envueltas, con nota escrita a mano y sin precio dentro, gratis. Para Nochebuena, pide antes del {NAVIDAD}.",
            cuerpo, actual="/para-regalar")
+
+def laminas():
+    cuerpo = """    <div class="envoltorio">
+      <nav class="migas" aria-label="Estás en"><a href="/">Inicio</a> / Láminas</nav>
+      <div class="cab-categoria">
+        <h1>Láminas</h1>
+        <p class="lema">Las joyas las elegimos; las láminas las dibujamos nosotros.</p>
+      </div>
+      <div class="precios-laminas">
+        <ul aria-label="Precios">
+          <li><strong>4,50 €</strong> una lámina</li>
+          <li><strong>8 €</strong> dos láminas</li>
+          <li><strong>12 €</strong> las tres</li>
+        </ul>
+        <p>Mézclalas como quieras: el precio se ajusta solo en la bolsa.</p>
+        <button class="boton" type="button" data-laminas-todas>Añadir las tres por 12 €</button>
+      </div>
+      <ul class="rejilla rejilla--laminas" data-laminas></ul>
+    </div>
+    <section class="seccion seccion--superficie" aria-labelledby="t-papel">
+      <div class="envoltorio dos-columnas-lam">
+        <img src="/img/laminas-las-tres.jpg" alt="Las tres láminas impresas sobre una mesa: café con sombra, tendedero y azulejos con aceitunas" width="1400" height="788" loading="lazy">
+        <div>
+          <h2 id="t-papel">Así son en papel</h2>
+          <p>Ilustraciones de <a class="enlace" href="https://www.instagram.com/ictum_/" target="_blank" rel="noopener">@ictum_</a>, nuestra cuenta de dibujo, impresas en A5 (14,8 × 21 cm) en papel con textura.</p>
+          <p>Van en sobre rígido para que lleguen planas. Si en la bolsa hay alguna joya, cuentan como pieza para el envío gratis.</p>
+          <p>Son las mismas que llevamos al Rastro.</p>
+        </div>
+      </div>
+    </section>"""
+    pagina("laminas.html", "Láminas ilustradas A5 · Sizygia",
+           "Láminas A5 dibujadas por nosotros: tendedero, café con sombra y azulejos con aceitunas. Una por 4,50 €, dos por 8 €, las tres por 12 €.",
+           cuerpo, actual="/laminas", imagen_og="https://sizygia.es/img/laminas-las-tres.jpg")
+
 
 def opinar():
     estrellas = "".join(
@@ -783,6 +825,7 @@ if __name__ == "__main__":
     material()
     sobre()
     para_regalar()
+    laminas()
     opinar()
     resenas_pendientes()
     legal()

@@ -244,5 +244,47 @@
       "alt": "Pulsera hoja de Ginkgo de acero 304L",
       "stripe": ""
     }
-  ]
+  ],
+  "laminas": {
+    "_nota": "Láminas A5 dibujadas por nosotros (@ictum_). Precio por cantidad de láminas en el pedido, se mezclen como se mezclen: 1 = 4,50 €, 2 = 8 €, 3 = 12 € (y así de 3 en 3). Envío en sobre rígido. Cuentan para el envío gratis solo si en el pedido hay alguna joya.",
+    "autoria": "@ictum_",
+    "instagram": "https://www.instagram.com/ictum_/",
+    "packs": {
+      "1": 4.5,
+      "2": 8,
+      "3": 12
+    },
+    "piezas": [
+      {
+        "id": "lamina-tendedero",
+        "nombre": "Lámina Tendedero",
+        "descripcion": "Una ventana verde, tres prendas al sol y la tarde por delante. Fondo mostaza.",
+        "imagenes": [
+          "/img/lamina-tendedero-1.jpg",
+          "/img/lamina-tendedero-2.jpg"
+        ],
+        "alt": "Lámina A5 ilustrada: ventana verde y ropa tendida sobre fondo mostaza"
+      },
+      {
+        "id": "lamina-cafe",
+        "nombre": "Lámina Café con sombra",
+        "descripcion": "Una taza y su sombra larga de media tarde. Lo mínimo para decir mucho.",
+        "imagenes": [
+          "/img/lamina-cafe-1.jpg",
+          "/img/lamina-cafe-2.jpg"
+        ],
+        "alt": "Lámina A5 ilustrada: taza de café con su sombra alargada sobre fondo arena"
+      },
+      {
+        "id": "lamina-azulejos",
+        "nombre": "Lámina Azulejos y aceitunas",
+        "descripcion": "Azulejos azules, un cuenco de aceitunas y sardinas colgadas. Una cocina del sur en A5.",
+        "imagenes": [
+          "/img/lamina-azulejos-1.jpg",
+          "/img/lamina-azulejos-2.jpg"
+        ],
+        "alt": "Lámina A5 ilustrada: azulejos azules, cuenco de aceitunas y sardinas colgadas"
+      }
+    ]
+  }
 }

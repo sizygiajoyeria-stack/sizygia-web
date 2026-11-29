@@ -32,6 +32,22 @@
   };
 
   var piezas = [];
+  // Láminas A5 dibujadas por nosotros: precio por cantidad (1, 2 o 3) y van en su propia página.
+  var laminas = [], packs = null, autoria = "";
+  function prepararLaminas(d) {
+    var L = d.laminas;
+    if (!L || !L.piezas) return;
+    packs = L.packs; autoria = L.autoria || "";
+    laminas = L.piezas.map(function (l) {
+      return { id: l.id, nombre: l.nombre, descripcion: l.descripcion, imagenes: l.imagenes, alt: l.alt, lamina: true,
+        precio: Number(packs["1"]), universo: "", tipo: "Lámina", variantes: [{ nombre: "A5", stock: l.stock === 0 ? 0 : 1 }], url: "/laminas#" + l.id };
+    });
+  }
+  function precioLaminas(n) {
+    if (!packs || !n) return 0;
+    var c = function (k) { return Math.round(Number(packs[String(k)]) * 100); };
+    return (Math.floor(n / 3) * c(3) + (n % 3 ? c(n % 3) : 0)) / 100;
+  }
   var promo = null; // rebaja activa ahora mismo (o null)
   function aplicarPromo(d) {
     var pr = d.promo, ahora = Date.now();
@@ -41,7 +57,7 @@
     var a = document.querySelector(".anuncios");
     if (a) {
       a.querySelectorAll("p").forEach(function (x) { x.setAttribute("aria-hidden", "true"); });
-      a.insertBefore(el("p", { "aria-hidden": "false", texto: pr.nombre + ": −" + pr.descuento + " % en todas las piezas hasta el lunes 30" }), a.firstChild);
+      a.insertBefore(el("p", { "aria-hidden": "false", texto: pr.nombre + ": −" + pr.descuento + " % en todas las joyas hasta el lunes 30" }), a.firstChild);
     }
     var main = document.querySelector("main");
     if (main && (location.pathname === "/" || location.pathname === "/index.html")) {
@@ -94,7 +110,8 @@
     linea.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.97)" }], { duration: 180, easing: CURVA, fill: "forwards" }).onfinish = una;
     setTimeout(una, 400); // por si la animación no llega a correr
   }
-  function porId(id) { return piezas.filter(function (p) { return p.id === id; })[0]; }
+  function porId(id) { return piezas.filter(function (p) { return p.id === id; })[0] || laminas.filter(function (p) { return p.id === id; })[0]; }
+  function joyaPorId(id) { return piezas.filter(function (p) { return p.id === id; })[0]; }
   function euros(n) { return n.toLocaleString("es-ES", { style: "currency", currency: "EUR" }); }
   function foto(src, w) { return /cdn\.shopify\.com/.test(src) && src.indexOf("?") < 0 ? src + "?width=" + w : src; }
   function stock(p) { return p.variantes.reduce(function (s, v) { return s + (v.stock || 0); }, 0); }
@@ -107,21 +124,28 @@
     return e;
   }
   function fotoVariante(p, nombre) { var v = p.variantes.filter(function (x) { return x.nombre === nombre; })[0]; return p.imagenes[(v && v.foto) || 0] || p.imagenes[0]; }
-  function material(p) { return "Acero 304L" + (p.acabado ? ", " + p.acabado.toLowerCase() : ""); }
+  function material(p) { if (p.lamina) return "Lámina A5, dibujada por " + autoria; return "Acero 304L" + (p.acabado ? ", " + p.acabado.toLowerCase() : ""); }
 
   // ——— Bolsa (guardada en este navegador) ———
   var bolsa = [];
   function leer() { try { bolsa = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) { bolsa = []; } }
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(bolsa)); } catch (e) { /* sin almacenamiento: la bolsa dura lo que la página */ } }
   function numPiezas() { return bolsa.reduce(function (s, l) { return s + l.cantidad; }, 0); }
-  function subtotal() { return bolsa.reduce(function (s, l) { var p = porId(l.id); return s + (p ? p.precio * l.cantidad : 0); }, 0); }
-  function envio() { return numPiezas() >= GRATIS_DESDE || numPiezas() === 0 || codigo ? 0 : ENVIO; }
+  function contar(lineas, deLamina) { return lineas.reduce(function (s, l) { var p = porId(l.id); return s + (p && !!p.lamina === deLamina ? l.cantidad : 0); }, 0); }
+  function numJoyas() { return contar(bolsa, false); }
+  function numLaminas() { return contar(bolsa, true); }
+  function sinLote() { return numLaminas() * (packs ? Number(packs["1"]) : 0); }
+  function ahorroLaminas() { return Math.round((sinLote() - precioLaminas(numLaminas())) * 100) / 100; }
+  function subtotal() { return bolsa.reduce(function (s, l) { var p = porId(l.id); return s + (p && !p.lamina ? p.precio * l.cantidad : 0); }, 0) + precioLaminas(numLaminas()); }
+  // Envío gratis desde 2 piezas; las láminas cuentan solo si hay alguna joya.
+  function gratisPorPiezas(lineas) { var j = contar(lineas, false); return j >= 1 && j + contar(lineas, true) >= GRATIS_DESDE; }
+  function envio() { return numPiezas() === 0 || gratisPorPiezas(bolsa) || codigo ? 0 : ENVIO; }
 
   // ——— Código de envío gratis (se recibe al dejar una reseña) ———
   var codigo = null;
   try { codigo = localStorage.getItem(CLAVE_CODIGO); } catch (e) { codigo = null; }
   function guardarCodigo(c) { codigo = c; try { c ? localStorage.setItem(CLAVE_CODIGO, c) : localStorage.removeItem(CLAVE_CODIGO); } catch (e) { /* sin almacenamiento */ } }
-  function codigoParaEnviar(n) { return codigo && n < GRATIS_DESDE ? codigo : null; }
+  function codigoParaEnviar(lineas) { return codigo && !gratisPorPiezas(lineas) ? codigo : null; }
   function pintarCodigo() {
     var caja = document.querySelector("[data-codigo]");
     if (!caja) return;
@@ -129,7 +153,7 @@
     estado.innerHTML = "";
     if (!codigo) { fila.hidden = false; return; }
     fila.hidden = true; caja.open = true;
-    var txt = numPiezas() >= GRATIS_DESDE
+    var txt = gratisPorPiezas(bolsa)
       ? "Con 2 piezas el envío ya es gratis: tu código " + codigo + " se queda guardado para otra compra. "
       : "Código " + codigo + " aplicado: tu envío es gratis. ";
     estado.appendChild(document.createTextNode(txt));
@@ -176,10 +200,11 @@
 
   function pintarProgreso() {
     var n = numPiezas();
-    var txt = n === 0 ? "Envío gratis desde 2 piezas" : n >= GRATIS_DESDE ? "Tu envío es gratis" : codigo ? "Tu envío es gratis con tu código" : "Añade 1 pieza más y el envío es gratis";
+    var gratis = gratisPorPiezas(bolsa), soloLaminas = n > 0 && numJoyas() === 0;
+    var txt = n === 0 ? "Envío gratis desde 2 piezas" : gratis ? "Tu envío es gratis" : codigo ? "Tu envío es gratis con tu código" : soloLaminas ? "Añade una joya y el envío es gratis" : "Añade 1 pieza más y el envío es gratis";
     document.querySelectorAll("[data-progreso-texto]").forEach(function (t) { t.textContent = txt; });
     document.querySelectorAll("[data-entrega]").forEach(function (t) { t.textContent = textoEntrega(); });
-    document.querySelectorAll("[data-progreso-lleno]").forEach(function (b) { b.style.transform = "scaleX(" + (codigo && n ? 1 : Math.min(1, n / GRATIS_DESDE)) + ")"; });
+    document.querySelectorAll("[data-progreso-lleno]").forEach(function (b) { b.style.transform = "scaleX(" + ((codigo && n) || gratis ? 1 : Math.min(1, (soloLaminas ? 1 : n) / GRATIS_DESDE)) + ")"; });
     document.querySelectorAll(".contador").forEach(function (c) { c.textContent = n; c.setAttribute("data-n", n); });
     document.querySelectorAll("[data-etiqueta-bolsa]").forEach(function (b) { b.setAttribute("aria-label", "Bolsa, " + n + (n === 1 ? " pieza" : " piezas")); });
   }
@@ -219,7 +244,7 @@
       var linea = el("div", { "class": "linea" }, [
         el("img", { src: foto(fotoVariante(p, l.variante), 200), alt: "", width: "72", height: "90" }),
         el("div", {}, [
-          el("a", { "class": "n", href: "/pieza?p=" + p.id, texto: p.nombre }),
+          el("a", { "class": "n", href: p.url || "/pieza?p=" + p.id, texto: p.nombre }),
           p.variantes.length > 1 ? el("div", { "class": "v", texto: l.variante }) : null,
           cant, quitar
         ]),
@@ -227,12 +252,23 @@
       ]);
       cuerpo.appendChild(linea);
     });
-    var e = envio();
+    // Con joya y sin láminas: proponemos una lámina (cuenta para el envío gratis).
+    if (laminas.length && numJoyas() >= 1 && numLaminas() === 0) {
+      cuerpo.appendChild(el("p", { "class": "sugerencia-lamina" }, [
+        document.createTextNode("¿La acompañas con una lámina dibujada por nosotros? Desde " + euros(Number(packs["1"])) + ". "),
+        el("a", { href: "/laminas", texto: "Ver las láminas" })
+      ]));
+    }
+    var e = envio(), ahorro = ahorroLaminas();
     var tot = pie.querySelector(".totales");
     tot.innerHTML = "";
-    [["Subtotal", euros(subtotal())], ["Envío", e ? euros(e) : "Gratis"], ["Total", euros(subtotal() + e)]].forEach(function (f, j) {
-      tot.appendChild(el("span", { "class": j === 2 ? "total" : "", texto: f[0] }));
-      tot.appendChild(el("span", { "class": j === 2 ? "total" : "", texto: f[1] }));
+    var filas = [["Subtotal", euros(subtotal() + ahorro)]];
+    if (ahorro > 0) filas.push([numLaminas() + " láminas, precio de lote", "−" + euros(ahorro)]);
+    filas.push(["Envío", e ? euros(e) : "Gratis"], ["Total", euros(subtotal() + e)]);
+    filas.forEach(function (f, j) {
+      var ult = j === filas.length - 1;
+      tot.appendChild(el("span", { "class": ult ? "total" : "", texto: f[0] }));
+      tot.appendChild(el("span", { "class": ult ? "total" : "", texto: f[1] }));
     });
     var lineas = bolsa.map(function (l) { var p = porId(l.id); return "· " + l.cantidad + " × " + p.nombre + (p.variantes.length > 1 ? " (" + l.variante + ")" : "") + " · " + euros(p.precio * l.cantidad); });
     var msg = "Hola, tengo una pregunta sobre estas piezas:\n" + lineas.join("\n");
@@ -260,7 +296,7 @@
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         items: lineas.map(function (l) { return { id: l.id, variante: l.variante, cantidad: l.cantidad }; }),
-        codigo: codigoParaEnviar(lineas.reduce(function (s, l) { return s + l.cantidad; }, 0))
+        codigo: codigoParaEnviar(lineas)
       })
     }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (r) {
@@ -336,7 +372,7 @@
   // ——— Tarjeta de producto ———
   function tarjeta(p) {
     var agotada = stock(p) === 0;
-    var url = "/pieza?p=" + encodeURIComponent(p.id);
+    var url = p.url || "/pieza?p=" + encodeURIComponent(p.id);
     var tira = el("div", { "class": "tira" });
     p.imagenes.forEach(function (src, i) {
       tira.appendChild(el("a", { href: url, tabindex: i ? "-1" : "0", "aria-label": i ? null : p.nombre }, [el("img", { src: foto(src, 700), alt: i ? "" : p.alt, loading: "lazy", width: "560", height: "700" })]));
@@ -367,7 +403,7 @@
     }
     return el("li", { "class": "tarjeta" + (agotada ? " agotada" : "") }, [
       el("div", { "class": "fotos" }, [
-        el("span", { "class": agotada ? "etiqueta etiqueta--agotada" : "etiqueta", texto: agotada ? "Agotada" : NOMBRES[p.universo] }),
+        el("span", { "class": agotada ? "etiqueta etiqueta--agotada" : "etiqueta", texto: agotada ? "Agotada" : NOMBRES[p.universo] || "Lámina" }),
         tira, segunda, puntos, boton
       ]),
       el("div", { "class": "info" }, [
@@ -376,6 +412,25 @@
         precioEl(p, "precio")
       ])
     ]);
+  }
+
+  // Página de láminas
+  function pintarLaminas() {
+    var ul = document.querySelector("[data-laminas]");
+    if (!ul || !laminas.length) return;
+    ul.innerHTML = "";
+    laminas.forEach(function (l) {
+      var li = tarjeta(l);
+      li.id = l.id;
+      li.querySelector(".info").appendChild(el("p", { "class": "descripcion-lamina", texto: l.descripcion }));
+      ul.appendChild(li);
+    });
+    var todas = document.querySelector("[data-laminas-todas]");
+    if (todas) todas.addEventListener("click", function () {
+      laminas.forEach(function (l) { if (stock(l)) anadir(l.id); });
+      avisar("Las " + laminas.length + " láminas están en tu bolsa");
+    });
+    if (location.hash) { var d = document.getElementById(location.hash.slice(1)); if (d) d.scrollIntoView({ block: "center" }); }
   }
 
   // Portada: las piezas de cada universo entran escalonadas la primera vez que se ven.
@@ -423,7 +478,7 @@
   function ficha() {
     var cont = document.getElementById("ficha");
     if (!cont) return;
-    var p = porId(new URLSearchParams(location.search).get("p"));
+    var p = joyaPorId(new URLSearchParams(location.search).get("p"));
     if (!p) {
       cont.innerHTML = "";
       cont.appendChild(el("div", { "class": "vacio" }, [el("h1", { texto: "No encontramos esta pieza" }), el("p", { texto: "Puede que ya no esté en el catálogo." }), el("a", { "class": "boton", href: "/joyas", texto: "Ver todas las joyas" })]));
@@ -662,7 +717,7 @@
   document.addEventListener("sizygia:pintar", function () { if (piezas.length) pintarListas(); });
   fetch("/data/catalogo.json")
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (d) { piezas = d.piezas; aplicarPromo(d); ficha(); pintarListas(); pintarBolsa(); resenas(); })
+    .then(function (d) { piezas = d.piezas; prepararLaminas(d); aplicarPromo(d); ficha(); pintarListas(); pintarLaminas(); pintarBolsa(); resenas(); })
     .catch(function () {
       document.querySelectorAll("[data-piezas], #ficha").forEach(function (n) { n.innerHTML = ""; n.appendChild(el("p", { "class": "vacio", texto: "No se ha podido cargar el catálogo. Recarga la página o escríbenos por WhatsApp." })); });
     });
