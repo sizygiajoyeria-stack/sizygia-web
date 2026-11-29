@@ -229,7 +229,7 @@ def portada():
 
     <section class="seccion" aria-labelledby="t-resenas" data-resenas hidden>
       <div class="envoltorio">
-        <div class="seccion-cab"><h2 id="t-resenas">Lo que dicen quienes las llevan</h2><p>Reseñas reales de clientas, con su permiso.</p></div>
+        <div class="seccion-cab"><h2 id="t-resenas">Lo que dicen quienes las llevan</h2><p>Reseñas reales, publicadas con permiso de quien las escribe.</p></div>
         <ul class="resenas"></ul>
       </div>
     </section>

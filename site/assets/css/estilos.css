@@ -624,7 +624,8 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .portada--regalo .portada-cab { padding-block: clamp(2.5rem, 6vw, 5rem); }
 .resenas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
 .resena img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-sm); margin-bottom: 1rem; }
-.resena blockquote { margin: 0 0 .8rem; font-family: var(--display); font-size: 1.35rem; line-height: 1.35; }
+.resena blockquote { margin: 0 0 .8rem; font-size: 1rem; line-height: 1.6; white-space: pre-line; }
+.resena blockquote .resena-tit { display: block; font-family: var(--display); font-size: 1.4rem; line-height: 1.25; margin-bottom: .6rem; white-space: normal; }
 .resena-quien { margin: 0; display: flex; flex-wrap: wrap; gap: .2rem .6rem; font-size: .9rem; color: var(--text-muted); }
 .resena-quien a { color: var(--text-muted); }
 @media (max-width: 900px) { .resenas { grid-template-columns: minmax(0, 1fr); gap: 2rem; } }

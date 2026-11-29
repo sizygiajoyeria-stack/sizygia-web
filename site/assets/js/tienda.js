@@ -509,7 +509,11 @@
         var pz = porId(x.pieza);
         ul.appendChild(el("li", { "class": "resena" }, [
           x.foto ? el("img", { src: x.foto, alt: "Foto de " + x.nombre + (pz ? " con " + pz.nombre : ""), loading: "lazy", width: "600", height: "750" }) : null,
-          el("blockquote", { texto: x.texto }),
+          (function () {
+            var partes = x.texto.split(/\n\s*\n/), tit = partes[0].length <= 90 && partes.length > 1 ? partes.shift() : null;
+            if (!tit && x.texto.length <= 140) { tit = x.texto; partes = []; }
+            return el("blockquote", {}, [tit ? el("span", { "class": "resena-tit", texto: tit }) : null, partes.length ? document.createTextNode(partes.join("\n\n")) : null]);
+          })(),
           el("p", { "class": "resena-quien" }, [el("strong", { texto: x.nombre }), pz ? el("a", { href: "/pieza?p=" + pz.id, texto: pz.nombre }) : null])
         ]));
       });
