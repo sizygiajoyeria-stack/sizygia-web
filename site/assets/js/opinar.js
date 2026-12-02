@@ -3,20 +3,35 @@
   var form = document.querySelector("[data-opinar]");
   if (!form) return;
   var t0 = Date.now();
-  var select = form.querySelector("[data-select-piezas]");
+  var caja = form.querySelector("[data-piezas-elegir]");
   var inputFotos = form.querySelector("[data-fotos]");
   var previas = form.querySelector("[data-fotos-previas]");
   var aviso = form.querySelector("[data-aviso-form]");
   var boton = form.querySelector('button[type="submit"]');
   var fotos = []; // Blobs ya reducidos
 
+  // Casillas por universo: una reseña puede hablar de varias piezas.
   fetch("/data/catalogo.json").then(function (r) { return r.json(); }).then(function (d) {
     var pre = new URLSearchParams(location.search).get("p");
-    d.piezas.forEach(function (p) {
-      var o = document.createElement("option");
-      o.value = p.id; o.textContent = p.nombre;
-      if (p.id === pre) o.selected = true;
-      select.appendChild(o);
+    var universos = [["sol", "Sol"], ["tierra", "Tierra"], ["luna", "Luna"]];
+    caja.innerHTML = "";
+    universos.forEach(function (u) {
+      var suyas = d.piezas.filter(function (p) { return p.universo === u[0]; });
+      if (!suyas.length) return;
+      var grupo = document.createElement("div"); grupo.className = "grupo-piezas";
+      var t = document.createElement("p"); t.className = "grupo-piezas-titulo"; t.textContent = u[1];
+      var ul = document.createElement("ul");
+      suyas.forEach(function (p) {
+        var li = document.createElement("li");
+        var lab = document.createElement("label"); lab.className = "chip-pieza";
+        var inp = document.createElement("input");
+        inp.type = "checkbox"; inp.name = "pieza"; inp.value = p.id;
+        if (p.id === pre) inp.checked = true;
+        inp.addEventListener("change", function () { if (form.querySelector('input[name="pieza"]:checked')) aviso.hidden = true; });
+        var span = document.createElement("span"); span.textContent = p.nombre;
+        lab.appendChild(inp); lab.appendChild(span); li.appendChild(lab); ul.appendChild(li);
+      });
+      grupo.appendChild(t); grupo.appendChild(ul); caja.appendChild(grupo);
     });
   });
 
@@ -73,9 +88,15 @@
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     aviso.hidden = true;
+    if (!form.querySelector('input[name="pieza"]:checked')) {
+      error("Elige al menos una pieza.");
+      var primera = form.querySelector('input[name="pieza"]');
+      if (primera) primera.focus();
+      return;
+    }
     if (!form.checkValidity()) {
       var mal = form.querySelector(":invalid");
-      var etiqueta = mal && (mal.closest("fieldset") ? "las estrellas" : (form.querySelector('label[for="' + mal.id + '"]') || {}).textContent);
+      var etiqueta = mal && (mal.name === "estrellas" ? "las estrellas" : (form.querySelector('label[for="' + mal.id + '"]') || {}).textContent);
       error(mal && mal.name === "permiso" ? "Marca la casilla de permiso para poder publicarla." : "Revisa este campo: " + (etiqueta || "falta algo") + ".");
       if (mal) mal.focus();
       return;

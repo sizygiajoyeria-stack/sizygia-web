@@ -741,10 +741,10 @@ def opinar():
         <h1 id="t-opinar">Cuéntanos qué tal tu joya</h1>
         <p class="lema">Tu opinión ayuda a otras personas a elegir. Te llevará un minuto y, como agradecimiento, te damos envío gratis en tu próxima compra, valores lo que valores.</p>
         <form class="form-opinar" data-opinar novalidate>
-          <div class="campo">
-            <label for="pieza">¿Qué pieza tienes?</label>
-            <select id="pieza" name="pieza" required data-select-piezas><option value="">Elige la pieza</option></select>
-          </div>
+          <fieldset class="campo campo-piezas" data-campo-piezas>
+            <legend>¿Qué piezas tienes? <span class="opcional">(marca todas de las que quieras hablar)</span></legend>
+            <div class="piezas-elegir" data-piezas-elegir><p class="ayuda">Cargando las piezas…</p></div>
+          </fieldset>
           <fieldset class="campo campo-estrellas">
             <legend>¿Cuántas estrellas le das?</legend>
             <div class="estrellas-elegir">{estrellas}</div>
@@ -754,7 +754,7 @@ def opinar():
             <textarea id="texto" name="texto" rows="6" required minlength="10" maxlength="3000" placeholder="Qué te gustó, cómo la llevas, qué te dicen cuando la ves puesta…"></textarea>
           </div>
           <div class="campo">
-            <span class="etiqueta-campo" id="t-fotos">Fotos con tu pieza <span class="opcional">(opcional, hasta 3)</span></span>
+            <span class="etiqueta-campo" id="t-fotos">Fotos con tus joyas <span class="opcional">(opcional, hasta 3)</span></span>
             <span class="subir-fotos"><span class="boton boton--contorno" aria-hidden="true">Añadir fotos</span><input id="fotos" name="fotos" type="file" accept="image/*" multiple data-fotos aria-labelledby="t-fotos"></span>
             <ul class="fotos-previas" data-fotos-previas></ul>
             <p class="ayuda">Son lo que más confianza da a quien todavía no nos conoce.</p>

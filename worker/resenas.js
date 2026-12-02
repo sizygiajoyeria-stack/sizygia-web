@@ -2,7 +2,7 @@
 // Flujo: la clienta envía la reseña desde /opinar → queda PENDIENTE en Cloudflare KV
 // (binding RESENAS) → aviso por correo (binding AVISO, Email Routing) → Alba o Fer la
 // aprueban en /resenas-pendientes (clave en el secreto ADMIN_CLAVE) → pasa a PUBLICADA
-// solo con los datos públicos (autor enmascarado, estrellas, fecha, pieza, texto, fotos).
+// solo con los datos públicos (autor enmascarado, estrellas, fecha, piezas, texto, fotos).
 // El nombre y el correo completos nunca se publican y se borran al aprobar o rechazar.
 
 import { EmailMessage } from "cloudflare:email";
@@ -67,7 +67,7 @@ async function avisar(env, r) {
     const cuerpo = [
       `Nueva reseña pendiente de revisar (${estrellas}).`,
       "",
-      `Pieza: ${r.pieza}`,
+      `${r.piezas.length > 1 ? "Piezas" : "Pieza"}: ${r.nombresPiezas.join(", ")}`,
       `Nombre: ${r.nombre}`,
       `Correo: ${r.correo}`,
       `Compra en Stripe: ${r.stripe === true ? "sí" : r.stripe === false ? "no encontrada" : "no se pudo comprobar"}`,
@@ -78,7 +78,7 @@ async function avisar(env, r) {
       "",
       "Revísala y publícala en https://sizygia.es/resenas-pendientes",
     ].join("\r\n");
-    const asunto = "=?UTF-8?B?" + btoa(unescape(encodeURIComponent(`Nueva reseña: ${r.pieza} (${r.estrellas}/5)`))) + "?=";
+    const asunto = "=?UTF-8?B?" + btoa(unescape(encodeURIComponent(`Nueva reseña: ${r.nombresPiezas.join(", ")} (${r.estrellas}/5)`))) + "?=";
     const raw = [
       `From: Sizygia <${de}>`,
       `To: ${para}`,
@@ -97,10 +97,17 @@ async function avisar(env, r) {
   }
 }
 
+// id → nombre de las piezas del catálogo.
 async function piezasValidas(env, origen) {
   const res = await env.ASSETS.fetch(new URL("/data/catalogo.json", origen));
   const { piezas } = await res.json();
-  return new Set(piezas.map((p) => p.id));
+  return new Map(piezas.map((p) => [p.id, p.nombre]));
+}
+
+// Una reseña puede hablar de varias piezas. Las antiguas solo tienen `pieza`.
+export function piezasDe(r) {
+  if (Array.isArray(r.piezas) && r.piezas.length) return r.piezas;
+  return r.pieza ? [r.pieza] : [];
 }
 
 async function recibir(request, env, url, ctx) {
@@ -120,14 +127,17 @@ async function recibir(request, env, url, ctx) {
 
   const nombre = String(f.get("nombre") || "").trim().slice(0, 80);
   const correo = String(f.get("correo") || "").trim().toLowerCase().slice(0, 120);
-  const pieza = String(f.get("pieza") || "").trim();
+  const elegidas = [...new Set(f.getAll("pieza").map((x) => String(x || "").trim()).filter(Boolean))];
   const estrellas = Number(f.get("estrellas"));
   const texto = String(f.get("texto") || "").replace(/\r\n/g, "\n").trim().slice(0, MAX_TEXTO);
   const permiso = f.get("permiso") === "si";
 
   if (!nombre) return json({ error: "Falta tu nombre." }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return json({ error: "Revisa el correo." }, 400);
-  if (!(await piezasValidas(env, url.origin)).has(pieza)) return json({ error: "Elige la pieza." }, 400);
+  const catalogo = await piezasValidas(env, url.origin);
+  if (!elegidas.length) return json({ error: "Elige al menos una pieza." }, 400);
+  if (elegidas.length > catalogo.size || !elegidas.every((id) => catalogo.has(id))) return json({ error: "Revisa las piezas elegidas." }, 400);
+  const piezas = elegidas;
   if (!(estrellas >= 1 && estrellas <= 5 && Number.isInteger(estrellas))) return json({ error: "Elige de 1 a 5 estrellas." }, 400);
   if (texto.length < MIN_TEXTO) return json({ error: "Cuéntanos un poco más en la reseña." }, 400);
   if (!permiso) return json({ error: "Necesitamos tu permiso para publicarla." }, 400);
@@ -146,11 +156,11 @@ async function recibir(request, env, url, ctx) {
   // Agradecimiento: envío gratis en la próxima compra, valore lo que valore. Uno por correo.
   const cupon = await darCodigo(env, correo);
   const vigente = cupon && cupon.caduca > Date.now();
-  const r = { id, fecha: hoyMadrid(), creada: Date.now(), nombre, correo, pieza, estrellas, texto, fotos: fotos.length, stripe,
+  const r = { id, fecha: hoyMadrid(), creada: Date.now(), nombre, correo, piezas, estrellas, texto, fotos: fotos.length, stripe,
     codigo: cupon ? cupon.codigo + (cupon.nuevo ? "" : " (ya lo tenía)") : "" };
   await env.RESENAS.put(`pendiente:${id}`, JSON.stringify(r));
   await env.RESENAS.put(claveIp, String(usadas + 1), { expirationTtl: 3600 });
-  ctx.waitUntil(avisar(env, r));
+  ctx.waitUntil(avisar(env, { ...r, nombresPiezas: piezas.map((p) => catalogo.get(p)) }));
   if (!cupon) return json({ ok: true });
   if (!vigente) return json({ ok: true, yaUsado: true });
   return json({ ok: true, codigo: cupon.codigo, caduca: cupon.caduca, repetido: !cupon.nuevo });
@@ -225,7 +235,7 @@ async function admin(request, env, url) {
       verificada: !!cuerpo.verificada,
       estrellas: r.estrellas,
       fecha: r.fecha,
-      pieza: r.pieza,
+      piezas: piezasDe(r),
       texto: r.texto,
       fotos: Array.from({ length: r.fotos }, (_, i) => `/resenas-img/${id}/${i}`),
     };

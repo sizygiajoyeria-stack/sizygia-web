@@ -627,12 +627,14 @@
       var todas = d && Array.isArray(d.resenas) ? d.resenas.filter(function (x) { return x.autor && x.texto && x.estrellas; }) : [];
       secs.forEach(function (sec) {
         var idPieza = sec.hasAttribute("data-resenas-pieza") ? new URLSearchParams(location.search).get("p") : null;
-        var lista = idPieza ? todas.filter(function (x) { return x.pieza === idPieza; }) : todas.slice();
+        var lista = idPieza ? todas.filter(function (x) { return piezasResena(x).indexOf(idPieza) !== -1; }) : todas.slice();
         if (lista.length < (idPieza ? 1 : 3)) return;
         pintarResenas(sec, lista, !!idPieza);
       });
     }).catch(function () {});
   }
+  // Una reseña puede hablar de varias piezas; las antiguas solo tienen `pieza`.
+  function piezasResena(x) { return x.piezas && x.piezas.length ? x.piezas : (x.pieza ? [x.pieza] : []); }
   function textoResenas(n) { return n + (n === 1 ? " opinión" : " opiniones"); }
   function pintarResenas(sec, lista, enFicha) {
       lista.sort(function (a, b) { return (b.fecha || "").localeCompare(a.fecha || ""); });
@@ -665,12 +667,24 @@
       function pintar(modo) {
         ul.innerHTML = "";
         lista.filter(function (x) { return modo !== "foto" || (x.fotos && x.fotos.length); }).forEach(function (x) {
-          var pz = porId(x.pieza);
+          var pzs = piezasResena(x).map(porId).filter(Boolean);
+          // En la ficha solo se nombran las otras piezas de la reseña.
+          var otras = enFicha ? pzs.filter(function (p) { return p.id !== idP; }) : pzs;
+          var etiquetaPz = null;
+          if (otras.length) {
+            etiquetaPz = el("p", { "class": "resena-pieza" }, [document.createTextNode(enFicha ? "También habla de: " : (otras.length > 1 ? "Piezas: " : "Pieza: "))]);
+            otras.forEach(function (p, k) {
+              if (k) etiquetaPz.appendChild(document.createTextNode(k === otras.length - 1 ? " y " : ", "));
+              etiquetaPz.appendChild(el("a", { href: "/pieza?p=" + p.id, texto: p.nombre }));
+            });
+          }
+          var nombresPz = pzs.map(function (p) { return p.nombre; });
+          var conPz = nombresPz.length ? " con " + (nombresPz.length > 1 ? nombresPz.slice(0, -1).join(", ") + " y " + nombresPz[nombresPz.length - 1] : nombresPz[0]) : "";
           var texto = el("p", { "class": "resena-texto", texto: x.texto });
           var li = el("li", { "class": "resena" }, [
             el("p", { "class": "resena-autor" }, [el("strong", { texto: x.autor }), x.verificada ? el("span", { "class": "verificada", texto: "Compra verificada" }) : null]),
             el("p", { "class": "resena-meta" }, [estrellasSvg(x.estrellas), el("span", { texto: fechaCorta(x.fecha) })]),
-            pz && !enFicha ? el("p", { "class": "resena-pieza" }, [document.createTextNode("Pieza: "), el("a", { href: "/pieza?p=" + pz.id, texto: pz.nombre })]) : null,
+            etiquetaPz,
             texto
           ]);
           if (x.texto.length > 260) {
@@ -682,7 +696,7 @@
           if (x.fotos && x.fotos.length) {
             var fs = el("div", { "class": "resena-fotos" });
             x.fotos.forEach(function (src, k) {
-              var alt = "Foto de " + x.autor + (pz ? " con " + pz.nombre : "") + (x.fotos.length > 1 ? " (" + (k + 1) + ")" : "");
+              var alt = "Foto de " + x.autor + conPz + (x.fotos.length > 1 ? " (" + (k + 1) + ")" : "");
               var b = el("button", { type: "button", "aria-label": "Ampliar foto" }, [el("img", { src: src, alt: alt, loading: "lazy", width: "96", height: "96" })]);
               b.addEventListener("click", function () { visor(src, alt); });
               fs.appendChild(b);

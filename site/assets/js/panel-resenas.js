@@ -20,6 +20,10 @@
     (hijos || []).forEach(function (h) { if (h) e.appendChild(typeof h === "string" ? document.createTextNode(h) : h); });
     return e;
   }
+  function piezasTexto(r) {
+    var ids = r.piezas && r.piezas.length ? r.piezas : (r.pieza ? [r.pieza] : []);
+    return ids.map(function (id) { return nombres[id] || id; }).join(", ");
+  }
   function estrellas(n) { return "★".repeat(n) + "☆".repeat(5 - n) + " (" + n + "/5)"; }
 
   function cargar() {
@@ -54,7 +58,7 @@
         api("/" + r.id + "/rechazar", { method: "POST" }).then(cargar);
       });
       ulPend.appendChild(el("li", { "class": "item-panel" }, [
-        el("p", {}, [el("strong", { texto: nombres[r.pieza] || r.pieza }), " · " + estrellas(r.estrellas) + " · " + r.fecha]),
+        el("p", {}, [el("strong", { texto: piezasTexto(r) }), " · " + estrellas(r.estrellas) + " · " + r.fecha]),
         el("p", { texto: "Nombre: " + r.nombre + " · Correo: " + r.correo }),
         el("p", { texto: "Saldrá como: " + r.autor }),
         el("p", { texto: "Compra en Stripe con ese correo: " + (r.stripe === true ? "sí" : r.stripe === false ? "no encontrada (compruébalo a mano: Bizum, SumUp, en persona…)" : "no se pudo comprobar") }),
@@ -72,7 +76,7 @@
         api("/" + r.id + "/quitar", { method: "POST" }).then(cargar);
       });
       ulPub.appendChild(el("li", { "class": "item-panel" }, [
-        el("p", {}, [el("strong", { texto: r.autor }), " · " + (nombres[r.pieza] || r.pieza) + " · " + estrellas(r.estrellas) + " · " + r.fecha + (r.verificada ? " · Compra verificada" : "")]),
+        el("p", {}, [el("strong", { texto: r.autor }), " · " + piezasTexto(r) + " · " + estrellas(r.estrellas) + " · " + r.fecha + (r.verificada ? " · Compra verificada" : "")]),
         el("p", { "class": "texto-panel", texto: r.texto }),
         el("div", { "class": "acciones-panel" }, [q])
       ]));
