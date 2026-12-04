@@ -756,3 +756,69 @@ dialog.visor-foto img { display: block; width: 100%; height: auto; max-height: 8
 @media (max-width: 760px) { .dos-columnas-lam { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
 .sugerencia-lamina { margin: 1rem 0 0; padding: .9rem 1rem; border: 1px dashed var(--border-input); border-radius: var(--r-sm); font-size: .9rem; color: var(--text-muted); }
 .sugerencia-lamina a { color: var(--text); text-underline-offset: .2em; }
+
+/* ——— Stock real y nota de regalo en la bolsa (todo el año) ——— */
+.quedan { margin: .15rem 0 0; font-size: .8rem; font-weight: 500; color: var(--accent-text); letter-spacing: .02em; }
+.compra .quedan { font-size: .9rem; margin-bottom: .4rem; }
+.nota-regalo--bolsa { font-size: .85rem; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: .8rem; margin-top: .8rem; }
+
+/* ——— Navidad (4/12/2026–10/01/2027) · activada por navidad.js con html.navidad ——— */
+.navidad { --vino: #5a1f24; }
+.navidad .anuncios { background: var(--vino); color: var(--announce); }
+.navidad .anuncios a { color: inherit; text-decoration: none; }
+.navidad .anuncios a:hover { text-decoration: underline; }
+.navidad .regalos-destacado { color: var(--vino); font-weight: 500; }
+.navidad .regalos-destacado::before { content: ""; display: inline-block; width: .38em; height: .38em; margin-right: .4em; border-radius: 50%; background: var(--highlight); vertical-align: .15em; }
+
+.navidad-banda { position: relative; overflow: hidden; background: var(--text); color: var(--bg); padding: clamp(3.5rem, 8vw, 6rem) 0; text-align: center; isolation: isolate; }
+.navidad-banda .envoltorio { position: relative; z-index: 1; display: grid; justify-items: center; gap: 1rem; }
+.navidad-k { margin: 0; font-size: .78rem; font-weight: 500; letter-spacing: .28em; text-transform: uppercase; color: var(--highlight); }
+.navidad-banda h2 { margin: 0; font-family: var(--display); font-weight: 500; font-size: clamp(2.1rem, 5.5vw, 3.6rem); line-height: 1.05; color: var(--bg); }
+.navidad-banda h2 em { color: var(--announce); }
+.navidad-txt { margin: 0; max-width: 34rem; opacity: .85; }
+.navidad-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin-top: .6rem; }
+.navidad-fecha { margin: .6rem 0 0; font-size: .9rem; color: var(--announce); }
+.navidad-fecha a { color: var(--bg); text-underline-offset: 3px; }
+.navidad-banda::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: linear-gradient(90deg, transparent, var(--highlight), transparent); opacity: .6; }
+
+/* Polvo de oro: pocas motas, muy lentas */
+.polvo { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.polvo span { position: absolute; top: -10px; width: var(--t, 3px); height: var(--t, 3px); border-radius: 50%; background: var(--highlight); opacity: 0; animation: caer 14s linear infinite; }
+@keyframes caer { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 12% { opacity: .75; } 85% { opacity: .5; } 100% { transform: translate3d(12px, 520px, 0); opacity: 0; } }
+
+/* Estrellas con los círculos concéntricos de la marca */
+.estrella { position: absolute; width: 44px; height: 44px; z-index: 0; pointer-events: none; }
+.estrella svg { width: 100%; height: 100%; fill: var(--highlight); stroke: var(--highlight); stroke-width: .8; }
+.estrella.e1 { top: 14%; left: 9%; }
+.estrella.e2 { top: 22%; right: 11%; width: 30px; height: 30px; }
+.estrella.e3 { bottom: 16%; left: 22%; width: 24px; height: 24px; }
+@keyframes brillar { 0%, 100% { opacity: .15; transform: scale(.85); } 50% { opacity: .9; transform: scale(1); } }
+.estrella { animation: brillar 5s ease-in-out infinite; }
+.estrella.e2 { animation-delay: -1.7s; } .estrella.e3 { animation-delay: -3.3s; }
+
+/* Eclipse de invierno: halo detrás del logo */
+.navidad .cabecera .logo { position: relative; }
+.navidad .cabecera .logo::before { content: ""; position: absolute; left: 50%; top: 50%; width: 2.6rem; height: 2.6rem; margin: -1.3rem 0 0 -1.3rem; border-radius: 50%; box-shadow: 0 0 0 1px rgba(200, 169, 110, .55), 0 0 0 6px rgba(90, 31, 36, .12); opacity: 0; animation: halo 7s ease-in-out infinite; pointer-events: none; }
+@keyframes halo { 0%, 100% { opacity: 0; transform: scale(.7); } 45% { opacity: .45; transform: scale(1.5); } 70% { opacity: 0; transform: scale(1.9); } }
+
+/* Lazo al añadir a la bolsa */
+.navidad .bolsa-btn { position: relative; }
+.navidad .bolsa-btn:has(.contador.salto)::after { content: ""; position: absolute; top: .2rem; left: 50%; width: 1.1rem; height: .55rem; margin-left: -.55rem; background: radial-gradient(circle at 25% 50%, transparent 36%, var(--highlight) 38%, var(--highlight) 60%, transparent 62%), radial-gradient(circle at 75% 50%, transparent 36%, var(--highlight) 38%, var(--highlight) 60%, transparent 62%); animation: lazo .6s var(--ease) both; pointer-events: none; }
+@keyframes lazo { 0% { transform: translateY(6px) scale(.4) rotate(-25deg); opacity: 0; } 60% { transform: translateY(-2px) scale(1.15) rotate(8deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+
+/* /para-regalar: la foto se destapa como un papel de regalo */
+.navidad .portada--regalo ~ .seccion .tarjeta .fotos { position: relative; overflow: hidden; }
+.navidad .portada--regalo ~ .seccion .tarjeta .fotos::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, transparent calc(50% - 6px), var(--highlight) calc(50% - 6px), var(--highlight) calc(50% + 6px), transparent calc(50% + 6px)), var(--vino); animation: destapar 1s var(--ease) .25s both; }
+.navidad .portada--regalo ~ .seccion .tarjeta:nth-child(2) .fotos::after { animation-delay: .4s; }
+.navidad .portada--regalo ~ .seccion .tarjeta:nth-child(3) .fotos::after { animation-delay: .55s; }
+.navidad .portada--regalo ~ .seccion .tarjeta:nth-child(n+4) .fotos::after { animation-delay: .7s; }
+@keyframes destapar { from { transform: translateY(0); } to { transform: translateY(-101%); } }
+
+.test-regalo { margin: .2rem 0 1rem; padding: .8rem 1rem; border-left: 2px solid var(--highlight); background: var(--surface); font-size: .95rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .polvo { display: none; }
+  .estrella, .navidad .cabecera .logo::before, .navidad .bolsa-btn:has(.contador.salto)::after { animation: none; }
+  .navidad .cabecera .logo::before { display: none; }
+  .navidad .portada--regalo ~ .seccion .tarjeta .fotos::after { display: none; }
+}

@@ -124,6 +124,8 @@
     return e;
   }
   function fotoVariante(p, nombre) { var v = p.variantes.filter(function (x) { return x.nombre === nombre; })[0]; return p.imagenes[(v && v.foto) || 0] || p.imagenes[0]; }
+  // Stock real: solo se avisa con 5 unidades o menos (nunca en láminas ni agotadas).
+  function quedan(p) { if (p.lamina) return null; var n = stock(p); return n > 0 && n <= 5 ? el("p", { "class": "quedan", texto: n === 1 ? "Queda 1" : "Quedan " + n }) : null; }
   function material(p) { if (p.lamina) return "Lámina A5, dibujada por " + autoria; return "Acero 304L" + (p.acabado ? ", " + p.acabado.toLowerCase() : ""); }
 
   // ——— Bolsa (guardada en este navegador) ———
@@ -187,7 +189,7 @@
     if (l) l.cantidad += 1; else bolsa.push({ id: id, variante: v, cantidad: 1 });
     guardar(); pintarBolsa();
     var c = document.querySelector(".contador");
-    if (c) { c.classList.remove("salto"); void c.offsetWidth; c.classList.add("salto"); setTimeout(function () { c.classList.remove("salto"); }, 300); }
+    if (c) { c.classList.remove("salto"); void c.offsetWidth; c.classList.add("salto"); setTimeout(function () { c.classList.remove("salto"); }, 650); }
     avisar(p.nombre + " está en tu bolsa");
   }
 
@@ -252,6 +254,7 @@
       ]);
       cuerpo.appendChild(linea);
     });
+    if (numJoyas() >= 1) cuerpo.appendChild(el("p", { "class": "nota-regalo nota-regalo--bolsa", html: "<strong>¿Es un regalo?</strong> Va envuelta, con nota escrita a mano y sin precio dentro. Escribe tu mensaje en «Nota de regalo» al pagar." }));
     // Con joya y sin láminas: proponemos una lámina (cuenta para el envío gratis).
     if (laminas.length && numJoyas() >= 1 && numLaminas() === 0) {
       cuerpo.appendChild(el("p", { "class": "sugerencia-lamina" }, [
@@ -409,7 +412,8 @@
       el("div", { "class": "info" }, [
         el("a", { "class": "nombre", href: url, texto: p.nombre }),
         el("p", { "class": "material", texto: material(p) }),
-        precioEl(p, "precio")
+        precioEl(p, "precio"),
+        quedan(p)
       ])
     ]);
   }
@@ -541,6 +545,7 @@
       el("h1", { texto: p.nombre }),
       el("p", { "class": "lema", texto: FRASES[p.universo] }),
       precioEl(p, "precio"),
+      quedan(p),
       el("p", { "class": "material", texto: p.tipo + ". " + material(p) }),
       p.descripcion ? el("p", { "class": "desc", texto: p.descripcion }) : null,
       variantes,
