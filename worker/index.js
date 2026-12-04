@@ -4,6 +4,7 @@
 
 import { manejarResenas } from "./resenas.js";
 import { comprobar, apuntarSesion, MENSAJES } from "./cupones.js";
+import { manejarPedidos } from "./pedidos.js";
 
 const MAX_PIEZAS = 20;
 const ENVIO_CENTIMOS = 395;     // 3,95 € con una pieza
@@ -54,6 +55,12 @@ export default {
       if (r) return r;
     }
 
+    // Aviso por correo de cada pedido pagado (webhook de Stripe y respaldo desde /pedido-confirmado)
+    if (url.pathname === "/api/stripe-webhook" || url.pathname === "/api/pedido-aviso") {
+      const r = await manejarPedidos(request, env, url);
+      if (r) return r;
+    }
+
     // Comprobar un código de envío gratis desde la bolsa
     if (url.pathname === "/api/codigo" && request.method === "GET") {
       const c = await comprobar(env, url.searchParams.get("c"));
@@ -88,7 +95,7 @@ export default {
     const params = new URLSearchParams();
     params.set("mode", "payment");
     params.set("locale", "es");
-    params.set("success_url", `${url.origin}/pedido-confirmado`);
+    params.set("success_url", `${url.origin}/pedido-confirmado?s={CHECKOUT_SESSION_ID}`);
     params.set("cancel_url", `${url.origin}/joyas`);
     params.set("shipping_address_collection[allowed_countries][0]", "ES");
     params.set("phone_number_collection[enabled]", "true");

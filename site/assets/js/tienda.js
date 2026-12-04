@@ -720,7 +720,14 @@
 
   leer();
   // Página de pedido confirmado: el pago ya está hecho, vaciamos la bolsa.
-  if (document.querySelector("[data-vaciar-bolsa]")) { bolsa = []; guardar(); }
+  if (document.querySelector("[data-vaciar-bolsa]")) {
+    bolsa = []; guardar();
+    // Respaldo del aviso por correo del pedido (por si el webhook de Stripe no llega).
+    var sesionPago = new URLSearchParams(location.search).get("s");
+    if (sesionPago) {
+      fetch("/api/pedido-aviso", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sesion: sesionPago }), keepalive: true }).catch(function () {});
+    }
+  }
   paneles();
   carruseles();
   anuncios();

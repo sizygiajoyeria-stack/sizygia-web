@@ -45,3 +45,9 @@ Campos: `id` (minúsculas y guiones; es la dirección de la ficha), `universo` (
 - La clave va como secreto `STRIPE_SECRET_KEY` en Cloudflare (Workers > sizygia-web > Configuración > Variables y secretos). Nunca en el código.
 - Tras pagar, Stripe vuelve a `/pedido-confirmado`, que vacía la bolsa. Si el servicio falla y la bolsa tiene una sola pieza, la web usa el enlace de pago de esa pieza (`stripe` en el catálogo).
 - Prueba en local: crea `.dev.vars` con `STRIPE_SECRET_KEY=sk_test_...` y ejecuta `npx wrangler dev`. `.dev.vars` no se sube.
+
+## Aviso por correo de cada pedido (desde el 4/12/2026)
+
+- `worker/pedidos.js` manda a sizygia.joyeria@gmail.com un correo por pedido pagado: piezas, total, dirección de envío, nombre, correo y teléfono, nota de regalo y código usado.
+- Llega por el **webhook de Stripe** (`POST /api/stripe-webhook`, eventos `checkout.session.completed` y `checkout.session.async_payment_succeeded`), que cubre también los enlaces de pago. Respaldo: `/pedido-confirmado?s=…` llama a `POST /api/pedido-aviso`.
+- No necesita secreto de firma: vuelve a pedir la sesión a Stripe con `STRIPE_SECRET_KEY` y solo avisa si está pagada. Un pedido ya avisado queda marcado en KV (`pedido-avisado:{id}`, 90 días) para no repetir el correo.
