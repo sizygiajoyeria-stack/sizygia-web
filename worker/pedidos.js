@@ -62,6 +62,7 @@ export function redactar(s) {
   const envio = envioDe(s);
   const nota = campo(s, "nota_regalo");
   const codigo = s.metadata?.codigo_envio || "";
+  const afiliada = s.metadata?.afiliada || "";
   const lineas = s.line_items?.data || [];
   const nPiezas = lineas.reduce((n, l) => n + (l.quantity || 0), 0);
   const gastosEnvio = s.total_details?.amount_shipping ?? s.shipping_cost?.amount_total ?? 0;
@@ -73,6 +74,7 @@ export function redactar(s) {
   const cuerpo = [
     `Nuevo pedido pagado · ${fechaMadrid(s.created)}`,
     `Origen: ${origen}`,
+    ...(afiliada ? [`Afiliada: ${afiliada}`] : []),
     "",
     "── PIEZAS ──",
     ...lineas.map((l) => `${l.quantity} × ${l.description}  ·  ${euros(l.amount_total)}`),
@@ -99,7 +101,7 @@ export function redactar(s) {
     `• Ver el pago en Stripe: https://dashboard.stripe.com/${s.livemode ? "" : "test/"}${pi ? `payments/${pi}` : `checkout/sessions/${s.id}`}`,
   ].join("\r\n");
 
-  const asunto = `Nuevo pedido: ${nPiezas} ${nPiezas === 1 ? "artículo" : "artículos"} · ${euros(s.amount_total)} · ${quien}${nota ? " · REGALO" : ""}${s.livemode ? "" : " (PRUEBA)"}`;
+  const asunto = `Nuevo pedido: ${nPiezas} ${nPiezas === 1 ? "artículo" : "artículos"} · ${euros(s.amount_total)} · ${quien}${nota ? " · REGALO" : ""}${afiliada ? ` · ${afiliada}` : ""}${s.livemode ? "" : " (PRUEBA)"}`;
   return { asunto, cuerpo };
 }
 

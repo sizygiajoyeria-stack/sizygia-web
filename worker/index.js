@@ -2,9 +2,10 @@
 // Los precios salen de site/data/catalogo.json (no del navegador). La clave secreta
 // llega por el secreto STRIPE_SECRET_KEY, nunca por el código.
 
-import { manejarResenas } from "./resenas.js";
+import { manejarResenas, iguales } from "./resenas.js";
 import { comprobar, apuntarSesion, MENSAJES } from "./cupones.js";
 import { manejarPedidos } from "./pedidos.js";
+import { afiliadaValida, contarVisita, resumenAfiliadas } from "./afiliadas.js";
 
 const MAX_PIEZAS = 20;
 const ENVIO_CENTIMOS = 395;     // 3,95 € con una pieza
@@ -61,8 +62,24 @@ export default {
       if (r) return r;
     }
 
-    // Comprobar un código de envío gratis desde la bolsa
+    // Panel de afiliadas (misma clave que el de reseñas)
+    if (url.pathname === "/api/admin/afiliadas" && request.method === "GET") {
+      if (!env.ADMIN_CLAVE) return json({ error: "Falta configurar la clave del panel (ADMIN_CLAVE)." }, 503);
+      const auth = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!iguales(auth, env.ADMIN_CLAVE)) return json({ error: "Clave incorrecta." }, 401);
+      return json({ afiliadas: await resumenAfiliadas(env) });
+    }
+
+    // Visita que llega por el enlace de una afiliada (?ref=)
+    if (url.pathname === "/api/ref" && request.method === "POST") {
+      const ok = await contarVisita(env, url.searchParams.get("c"));
+      return json({ ok });
+    }
+
+    // Comprobar un código desde la bolsa: de afiliada (no caduca) o de envío gratis por reseña
     if (url.pathname === "/api/codigo" && request.method === "GET") {
+      const af = afiliadaValida(url.searchParams.get("c"));
+      if (af) return json({ ok: true, codigo: af, afiliada: true });
       const c = await comprobar(env, url.searchParams.get("c"));
       return c.ok ? json({ ok: true, codigo: c.codigo, caduca: c.cupon.caduca }) : json({ ok: false, error: MENSAJES[c.motivo] });
     }
@@ -147,15 +164,25 @@ export default {
 
     // Envío gratis desde 2 piezas; las láminas cuentan solo si hay alguna joya en el pedido.
     const gratisPorPiezas = nJoyas >= 1 && total >= ENVIO_GRATIS_DESDE;
+    // Código de afiliada: envío gratis con alguna joya y se apunta en Stripe para contar sus ventas.
+    const afiliada = afiliadaValida(entrada.codigo);
+    if (afiliada) {
+      const productos = validas.reduce((s, { pieza, cantidad }) => s + centimos(pieza.precio, promo, rebaja) * cantidad, 0) +
+        (nLaminas ? precioLaminas(nLaminas, laminas.packs) : 0);
+      params.set("metadata[afiliada]", afiliada);
+      params.set("payment_intent_data[metadata][afiliada]", afiliada);
+      params.set("payment_intent_data[metadata][productos_centimos]", String(productos));
+    }
+    const gratisAfiliada = !!afiliada && nJoyas >= 1;
     // Código de envío gratis (por reseña): solo se gasta si de verdad había que pagar envío.
     let cupon = null;
-    if (entrada.codigo && !gratisPorPiezas) {
+    if (entrada.codigo && !afiliada && !gratisPorPiezas) {
       const c = await comprobar(env, entrada.codigo);
       if (!c.ok) return json({ error: MENSAJES[c.motivo], codigo: false }, 409);
       cupon = c;
       params.set("metadata[codigo_envio]", c.codigo);
     }
-    const gratis = gratisPorPiezas || !!cupon;
+    const gratis = gratisPorPiezas || gratisAfiliada || !!cupon;
     params.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
     params.set("shipping_options[0][shipping_rate_data][display_name]", cupon ? "Envío gratis (gracias por tu reseña)" : gratis ? "Envío gratis" : "Envío estándar");
     params.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", gratis ? "0" : String(ENVIO_CENTIMOS));

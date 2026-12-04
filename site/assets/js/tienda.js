@@ -7,7 +7,9 @@
   var ENVIO = 3.95;
   var GRATIS_DESDE = 2; // piezas
   var CLAVE = "sizygia-bolsa";
-  var CLAVE_CODIGO = "sizygia-codigo-envio"; // código de envío gratis por reseña
+  var CLAVE_CODIGO = "sizygia-codigo-envio"; // código de envío gratis (por reseña o de afiliada)
+  var CLAVE_AFILIADA_HASTA = "sizygia-afiliada-hasta"; // el código de afiliada dura 30 días en este navegador
+  var DIAS_AFILIADA = 30;
   var NOMBRES = { sol: "Sol", tierra: "Tierra", luna: "Luna" };
   // Cómo elegimos las piezas de cada universo (palabras de Alba y Fer).
   var CRITERIO = {
@@ -141,13 +143,26 @@
   function subtotal() { return bolsa.reduce(function (s, l) { var p = porId(l.id); return s + (p && !p.lamina ? p.precio * l.cantidad : 0); }, 0) + precioLaminas(numLaminas()); }
   // Envío gratis desde 2 piezas; las láminas cuentan solo si hay alguna joya.
   function gratisPorPiezas(lineas) { var j = contar(lineas, false); return j >= 1 && j + contar(lineas, true) >= GRATIS_DESDE; }
-  function envio() { return numPiezas() === 0 || gratisPorPiezas(bolsa) || codigo ? 0 : ENVIO; }
+  function envio() { return numPiezas() === 0 || gratisPorPiezas(bolsa) || codigoDaEnvioGratis() ? 0 : ENVIO; }
 
   // ——— Código de envío gratis (se recibe al dejar una reseña) ———
   var codigo = null;
   try { codigo = localStorage.getItem(CLAVE_CODIGO); } catch (e) { codigo = null; }
-  function guardarCodigo(c) { codigo = c; try { c ? localStorage.setItem(CLAVE_CODIGO, c) : localStorage.removeItem(CLAVE_CODIGO); } catch (e) { /* sin almacenamiento */ } }
-  function codigoParaEnviar(lineas) { return codigo && !gratisPorPiezas(lineas) ? codigo : null; }
+  // Los códigos de reseña empiezan por ENVIO-; los demás son de afiliada (no se gastan, duran 30 días).
+  function esAfiliada(c) { return !!c && !/^ENVIO-/.test(c); }
+  function guardarCodigo(c) {
+    codigo = c;
+    try {
+      c ? localStorage.setItem(CLAVE_CODIGO, c) : localStorage.removeItem(CLAVE_CODIGO);
+      if (esAfiliada(c)) localStorage.setItem(CLAVE_AFILIADA_HASTA, String(Date.now() + DIAS_AFILIADA * 86400000));
+      else localStorage.removeItem(CLAVE_AFILIADA_HASTA);
+    } catch (e) { /* sin almacenamiento */ }
+  }
+  try { if (esAfiliada(codigo) && Date.now() > Number(localStorage.getItem(CLAVE_AFILIADA_HASTA) || 0)) guardarCodigo(null); } catch (e) { /* sin almacenamiento */ }
+  // El de afiliada da envío gratis si hay alguna joya; el de reseña, siempre.
+  function codigoDaEnvioGratis() { return !!codigo && (!esAfiliada(codigo) || numJoyas() > 0); }
+  // El de afiliada se manda siempre (para contar la venta); el de reseña, solo si hacía falta.
+  function codigoParaEnviar(lineas) { return codigo && (esAfiliada(codigo) || !gratisPorPiezas(lineas)) ? codigo : null; }
   function pintarCodigo() {
     var caja = document.querySelector("[data-codigo]");
     if (!caja) return;
@@ -155,7 +170,9 @@
     estado.innerHTML = "";
     if (!codigo) { fila.hidden = false; return; }
     fila.hidden = true; caja.open = true;
-    var txt = gratisPorPiezas(bolsa)
+    var txt = esAfiliada(codigo)
+      ? (numJoyas() > 0 ? "Código " + codigo + " aplicado: tu envío es gratis. " : "Código " + codigo + " aplicado: el envío es gratis en cuanto añadas una joya. ")
+      : gratisPorPiezas(bolsa)
       ? "Con 2 piezas el envío ya es gratis: tu código " + codigo + " se queda guardado para otra compra. "
       : "Código " + codigo + " aplicado: tu envío es gratis. ";
     estado.appendChild(document.createTextNode(txt));
@@ -181,6 +198,26 @@
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); aplicar(); } });
   }
 
+  // Enlace de afiliada: sizygia.es/?ref=codigo deja su código puesto en la bolsa durante 30 días
+  // y cuenta la visita (una vez al día por navegador). Si luego se pone otro código, manda el último.
+  function enlaceAfiliada() {
+    var params = new URLSearchParams(location.search);
+    var ref = (params.get("ref") || "").trim().toUpperCase().replace(/\s+/g, "");
+    if (!ref) return;
+    params.delete("ref");
+    try { history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : "") + location.hash); } catch (e) { /* sin historial */ }
+    fetch("/api/codigo?c=" + encodeURIComponent(ref)).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok || !d.afiliada) return;
+      guardarCodigo(d.codigo); pintarBolsa();
+      var hoy = new Date().toISOString().slice(0, 10), clave = "sizygia-ref-visto-" + d.codigo;
+      var visto = null;
+      try { visto = localStorage.getItem(clave); } catch (e) { visto = null; }
+      if (visto === hoy) return;
+      try { localStorage.setItem(clave, hoy); } catch (e) { /* sin almacenamiento */ }
+      fetch("/api/ref?c=" + encodeURIComponent(d.codigo), { method: "POST", keepalive: true }).catch(function () {});
+    }).catch(function () {});
+  }
+
   function anadir(id, variante) {
     var p = porId(id);
     if (!p) return;
@@ -203,10 +240,10 @@
   function pintarProgreso() {
     var n = numPiezas();
     var gratis = gratisPorPiezas(bolsa), soloLaminas = n > 0 && numJoyas() === 0;
-    var txt = n === 0 ? "Envío gratis desde 2 piezas" : gratis ? "Tu envío es gratis" : codigo ? "Tu envío es gratis con tu código" : soloLaminas ? "Añade una joya y el envío es gratis" : "Añade 1 pieza más y el envío es gratis";
+    var txt = n === 0 ? "Envío gratis desde 2 piezas" : gratis ? "Tu envío es gratis" : codigoDaEnvioGratis() ? "Tu envío es gratis con tu código" : soloLaminas ? "Añade una joya y el envío es gratis" : "Añade 1 pieza más y el envío es gratis";
     document.querySelectorAll("[data-progreso-texto]").forEach(function (t) { t.textContent = txt; });
     document.querySelectorAll("[data-entrega]").forEach(function (t) { t.textContent = textoEntrega(); });
-    document.querySelectorAll("[data-progreso-lleno]").forEach(function (b) { b.style.transform = "scaleX(" + ((codigo && n) || gratis ? 1 : Math.min(1, (soloLaminas ? 1 : n) / GRATIS_DESDE)) + ")"; });
+    document.querySelectorAll("[data-progreso-lleno]").forEach(function (b) { b.style.transform = "scaleX(" + ((codigoDaEnvioGratis() && n) || gratis ? 1 : Math.min(1, (soloLaminas ? 1 : n) / GRATIS_DESDE)) + ")"; });
     document.querySelectorAll(".contador").forEach(function (c) { c.textContent = n; c.setAttribute("data-n", n); });
     document.querySelectorAll("[data-etiqueta-bolsa]").forEach(function (b) { b.setAttribute("aria-label", "Bolsa, " + n + (n === 1 ? " pieza" : " piezas")); });
   }
@@ -739,6 +776,7 @@
   pintarProgreso();
   prepararPagoBolsa();
   prepararCodigo();
+  enlaceAfiliada();
   // El test pide repintar sus piezas cuando ya sabe el universo.
   document.addEventListener("sizygia:pintar", function () { if (piezas.length) pintarListas(); });
   fetch("/data/catalogo.json")

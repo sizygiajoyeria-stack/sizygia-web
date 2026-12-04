@@ -175,7 +175,7 @@ def pagina(ruta, titulo, descripcion, cuerpo, universo="", actual="", imagen_og=
         <summary>¿Tienes un código de envío gratis?</summary>
         <div class="codigo-fila">
           <label for="codigo-envio" class="solo-lector">Código de envío gratis</label>
-          <input id="codigo-envio" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ENVIO-XXXXX" maxlength="14" data-codigo-input>
+          <input id="codigo-envio" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Tu código" maxlength="14" data-codigo-input>
           <button class="boton boton--contorno" type="button" data-codigo-aplicar>Aplicar</button>
         </div>
         <p class="nota-bolsa" data-codigo-estado role="status" aria-live="polite"></p>
@@ -815,6 +815,26 @@ def resenas_pendientes():
            extra='<script src="/assets/js/panel-resenas.js" defer></script>', noindex=True)
 
 
+def afiliadas():
+    cuerpo = """    <section class="seccion panel-resenas panel-afiliadas">
+      <div class="envoltorio">
+        <h1>Afiliadas</h1>
+        <form class="form-clave" data-clave>
+          <label for="clave">Clave del panel</label>
+          <input id="clave" type="password" autocomplete="current-password" required>
+          <button class="boton" type="submit">Entrar</button>
+          <p class="aviso-form" role="alert" data-aviso-clave hidden></p>
+        </form>
+        <div data-panel hidden>
+          <p class="ayuda">Visitas que llegan por el enlace de cada colaboradora (una por navegador y día) y pedidos pagados en la web con su código. La base de la comisión es lo pagado por productos, sin envío. Las ventas por Instagram o WhatsApp no salen aquí: se apuntan a mano.</p>
+          <div data-afiliadas></div>
+        </div>
+      </div>
+    </section>"""
+    pagina("afiliadas.html", "Afiliadas · Sizygia", "Panel privado.", cuerpo,
+           extra='<script src="/assets/js/panel-afiliadas.js" defer></script>', noindex=True)
+
+
 if __name__ == "__main__":
     portada()
     joyas()
@@ -828,6 +848,7 @@ if __name__ == "__main__":
     laminas()
     opinar()
     resenas_pendientes()
+    afiliadas()
     legal()
     test()
     pedido_confirmado()

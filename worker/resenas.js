@@ -36,7 +36,7 @@ export function enmascarar(correo, nombre) {
   return n ? n[0].toUpperCase() + "***" + (n.length > 2 ? n[n.length - 1] : "") : "Anónimo";
 }
 
-function iguales(a, b) {
+export function iguales(a, b) {
   a = String(a || ""); b = String(b || "");
   if (!a || a.length !== b.length) return false;
   let r = 0;

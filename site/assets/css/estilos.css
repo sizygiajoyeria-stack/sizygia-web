@@ -822,3 +822,12 @@ dialog.visor-foto img { display: block; width: 100%; height: auto; max-height: 8
   .navidad .cabecera .logo::before { display: none; }
   .navidad .portada--regalo ~ .seccion .tarjeta .fotos::after { display: none; }
 }
+
+/* Panel de afiliadas (/afiliadas) */
+.panel-afiliadas .afiliada { margin-top: 2.5rem; }
+.panel-afiliadas .afiliada h2 { margin: 0 0 .25rem; }
+.tabla-scroll { overflow-x: auto; margin-top: 1rem; }
+.tabla-afiliada { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.tabla-afiliada th, .tabla-afiliada td { text-align: right; padding: .6rem .75rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tabla-afiliada th:first-child, .tabla-afiliada td:first-child { text-align: left; }
+.tabla-afiliada th { font-weight: 500; color: var(--text-muted); font-size: .8rem; letter-spacing: .04em; }
