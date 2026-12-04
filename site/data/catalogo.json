@@ -131,6 +131,30 @@
       "stripe": "https://buy.stripe.com/fZu6oGeAz72reUR5Mb8AE0f"
     },
     {
+      "id": "pendientes-lagrimas-de-luna",
+      "nombre": "Pendientes Lágrimas de luna",
+      "universo": "luna",
+      "tipo": "Pendientes",
+      "precio": 16.99,
+      "destacada": true,
+      "nueva": true,
+      "variantes": [
+        {
+          "nombre": "Plateado",
+          "stock": 5
+        }
+      ],
+      "acabado": "Plateado efecto espejo",
+      "medidas": "",
+      "cierre": "",
+      "descripcion": "Tres lágrimas de espejo, una debajo de otra, que se mueven y cogen la luz. Para la noche de fin de año y para las que vengan.",
+      "imagenes": [
+        "/img/pendientes-lagrimas-de-luna-1.jpg"
+      ],
+      "alt": "Pendientes Lágrimas de luna de acero 304L plateado, tres lágrimas colgantes",
+      "stripe": ""
+    },
+    {
       "id": "pendientes-gotas-de-luna",
       "nombre": "Pendientes Gotas de luna",
       "universo": "luna",
@@ -178,6 +202,60 @@
       ],
       "alt": "Pulsera Escamas de luna de acero 304L plateado",
       "stripe": "https://buy.stripe.com/dRmeVcfEDeuT9Ax6Qf8AE08"
+    },
+    {
+      "id": "pendientes-hoja-de-ginkgo",
+      "nombre": "Pendientes hoja de Ginkgo",
+      "universo": "tierra",
+      "tipo": "Pendientes",
+      "precio": 15.99,
+      "destacada": true,
+      "nueva": true,
+      "variantes": [
+        {
+          "nombre": "Dorado",
+          "stock": 5
+        }
+      ],
+      "acabado": "Dorado",
+      "medidas": "",
+      "cierre": "Mariposa (presión)",
+      "descripcion": "Una hoja de ginkgo con volumen y nervios ondulados, pegada al lóbulo. Se ven de lejos sin pesar.",
+      "imagenes": [
+        "/img/pendientes-hoja-de-ginkgo-1.jpg"
+      ],
+      "alt": "Pendientes hoja de Ginkgo de acero 304L dorado",
+      "stripe": ""
+    },
+    {
+      "id": "colgante-hoja-de-ginkgo",
+      "nombre": "Colgante hoja de Ginkgo",
+      "universo": "tierra",
+      "tipo": "Colgante",
+      "precio": 16.99,
+      "destacada": true,
+      "nueva": true,
+      "variantes": [
+        {
+          "nombre": "Dorado",
+          "stock": 5,
+          "foto": 0
+        },
+        {
+          "nombre": "Plateado",
+          "stock": 5,
+          "foto": 0
+        }
+      ],
+      "acabado": "Dorado o plateado",
+      "medidas": "Cadena de unos 40 cm.",
+      "cierre": "Mosquetón",
+      "descripcion": "Una hoja de ginkgo pequeña, con sus nervios marcados, en una cadena fina. Hace pareja con la pulsera hoja de Ginkgo.",
+      "imagenes": [
+        "/img/colgante-hoja-de-ginkgo-1.jpg"
+      ],
+      "alt": "Colgante hoja de Ginkgo de acero 304L en plateado y en dorado",
+      "stripe": ""
     },
     {
       "id": "colgante-piedra",

@@ -406,7 +406,7 @@
     }
     return el("li", { "class": "tarjeta" + (agotada ? " agotada" : "") }, [
       el("div", { "class": "fotos" }, [
-        el("span", { "class": agotada ? "etiqueta etiqueta--agotada" : "etiqueta", texto: agotada ? "Agotada" : NOMBRES[p.universo] || "Lámina" }),
+        el("span", { "class": agotada ? "etiqueta etiqueta--agotada" : "etiqueta", texto: agotada ? "Agotada" : (p.nueva ? "Nueva · " : "") + (NOMBRES[p.universo] || "Lámina") }),
         tira, segunda, puntos, boton
       ]),
       el("div", { "class": "info" }, [
