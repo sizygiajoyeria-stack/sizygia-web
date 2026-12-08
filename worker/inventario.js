@@ -179,6 +179,91 @@ export async function descontarVenta(env, sesionId) {
   return "descontado";
 }
 
+function normalizarTexto(t) {
+  return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+}
+
+// Empareja una línea de Stripe (nombre del producto) con una pieza o lámina del catálogo.
+// Gana el nombre más largo que aparezca en la descripción; si hay varias variantes, la que aparezca.
+export function emparejarLinea(cat, descripcion) {
+  const d = normalizarTexto(descripcion);
+  const candidatos = [
+    ...cat.piezas.map((articulo) => ({ articulo, esLamina: false })),
+    ...(cat.laminas?.piezas || []).map((articulo) => ({ articulo, esLamina: true })),
+  ];
+  let mejor = null;
+  for (const c of candidatos) {
+    const n = normalizarTexto(c.articulo.nombre);
+    if (!n || !d.includes(n)) continue;
+    if (!mejor || n.length > normalizarTexto(mejor.articulo.nombre).length) mejor = c;
+  }
+  if (!mejor) return null;
+  if (mejor.esLamina) return { articulo: mejor.articulo, esLamina: true, variante: "" };
+  const vs = mejor.articulo.variantes || [];
+  if (vs.length <= 1) return { articulo: mejor.articulo, esLamina: false, variante: vs[0]?.nombre || "" };
+  const v = vs.find((x) => d.includes(normalizarTexto(x.nombre)));
+  return v ? { articulo: mejor.articulo, esLamina: false, variante: v.nombre } : null;
+}
+
+// Ventas por enlace de pago (Instagram/WhatsApp): no pasan por la web, así que se leen de Stripe.
+// Las líneas que no se pueden emparejar se guardan en `sinasignar:` para revisarlas en el panel.
+export async function descontarPorLineas(env, sesionId, lineas) {
+  if (!env.RESENAS || !sesionId) return "sin-kv";
+  const guarda = `descontado:${sesionId}`;
+  if (await env.RESENAS.get(guarda)) return "ya-descontado";
+  await env.RESENAS.put(guarda, "1", { expirationTtl: DIAS_SESION * 86400 });
+
+  const cat = await cargarCatalogo(env);
+  const inv = await leerInventario(env);
+  let sinAsignar = 0;
+  for (const linea of lineas) {
+    const cantidad = Number(linea.quantity) || 1;
+    const emp = emparejarLinea(cat, linea.description);
+    if (!emp) {
+      sinAsignar += 1;
+      await env.RESENAS.put(`sinasignar:${sesionId}:${crypto.randomUUID().slice(0, 8)}`, JSON.stringify({
+        fecha: new Date().toISOString(), sesion: sesionId, descripcion: linea.description || "", cantidad,
+      }));
+      continue;
+    }
+    const { articulo, esLamina, variante } = emp;
+    const stockActual = esLamina ? articulo.stock : articulo.variantes.find((v) => v.nombre === variante)?.stock;
+    if (typeof stockActual !== "number") continue; // sin stock definido: no se controla
+    const nuevo = Math.max(0, stockActual - cantidad);
+    inv[claveStock(articulo.id, esLamina ? "" : variante)] = nuevo;
+    await registrar(env, {
+      fecha: new Date().toISOString(),
+      id: articulo.id,
+      nombre: articulo.nombre,
+      variante,
+      antes: stockActual,
+      despues: nuevo,
+      cambio: nuevo - stockActual,
+      canal: "enlace de pago",
+      origen: "enlace",
+      motivo: `Pedido ${sesionId}`,
+    });
+  }
+  await env.RESENAS.put(CLAVE_INV, JSON.stringify(inv));
+  return sinAsignar ? "parcial" : "descontado";
+}
+
+export async function listarSinAsignar(env) {
+  const claves = [];
+  let cursor;
+  do {
+    const l = await env.RESENAS.list({ prefix: "sinasignar:", cursor });
+    claves.push(...l.keys.map((k) => k.name));
+    cursor = l.list_complete ? undefined : l.cursor;
+  } while (cursor);
+  const items = [];
+  for (const k of claves) {
+    const v = await env.RESENAS.get(k, "json");
+    if (v) items.push({ clave: k, ...v });
+  }
+  return items;
+}
+
 function inicioDeMes() {
   // Medianoche del día 1 en Madrid (aprox.: una hora de margen en verano).
   const partes = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit" }).formatToParts(new Date());
@@ -235,7 +320,8 @@ function filasInventario(cat) {
 
 export async function manejarInventario(request, env, url) {
   const p = url.pathname;
-  if (!p.startsWith("/api/admin/inventario") && p !== "/api/admin/movimientos" && p !== "/api/admin/resumen") return null;
+  const propias = ["/api/admin/movimientos", "/api/admin/resumen", "/api/admin/sin-asignar", "/api/admin/sin-asignar/resolver"];
+  if (!p.startsWith("/api/admin/inventario") && !propias.includes(p)) return null;
 
   if (!env.ADMIN_CLAVE) return json({ error: "Falta configurar la clave del panel (ADMIN_CLAVE)." }, 503);
   const auth = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -244,8 +330,14 @@ export async function manejarInventario(request, env, url) {
 
   if (request.method === "GET" && p === "/api/admin/inventario") {
     const cat = await cargarCatalogo(env, url.origin);
+    // Stock de partida (catalogo.json tal cual): sirve de referencia para las barras de porcentaje.
+    const crudo = await (await env.ASSETS.fetch(new URL("/data/catalogo.json", url.origin))).json();
+    const inicial = {};
+    for (const x of crudo.piezas || []) for (const v of x.variantes || []) inicial[claveStock(x.id, v.nombre)] = v.stock;
+    for (const l of crudo.laminas?.piezas || []) inicial[claveStock(l.id, "")] = l.stock;
+    const filas = filasInventario(cat).map((f) => ({ ...f, inicial: inicial[claveStock(f.id, f.variante)] ?? null }));
     return json({
-      filas: filasInventario(cat),
+      filas,
       piezas: cat.piezas.map((x) => ({ id: x.id, nombre: x.nombre, universo: x.universo, tipo: x.tipo, precio: x.precio, variantes: (x.variantes || []).map((v) => v.nombre) })),
     });
   }
@@ -289,7 +381,21 @@ export async function manejarInventario(request, env, url) {
     const pendientes = await contarPrefijo(env, "pendiente:");
     let ventas = null, errorVentas = null;
     try { ventas = await ventasDesde(env, inicioDeMes()); } catch (e) { errorVentas = e.message; }
-    return json({ stockBajo: bajos, reseñasPendientes: pendientes, ventasMes: ventas, errorVentas });
+    const sinAsignar = (await listarSinAsignar(env)).length;
+    return json({ stockBajo: bajos, reseñasPendientes: pendientes, ventasMes: ventas, errorVentas, sinAsignar });
+  }
+
+  if (request.method === "GET" && p === "/api/admin/sin-asignar") {
+    return json({ items: await listarSinAsignar(env) });
+  }
+
+  if (request.method === "POST" && p === "/api/admin/sin-asignar/resolver") {
+    let cuerpo;
+    try { cuerpo = await request.json(); } catch { return json({ error: "Petición no válida." }, 400); }
+    const clave = String(cuerpo.clave || "");
+    if (!clave.startsWith("sinasignar:")) return json({ error: "Elemento no válido." }, 400);
+    await env.RESENAS.delete(clave);
+    return json({ ok: true });
   }
 
   return null;

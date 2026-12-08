@@ -10,7 +10,7 @@
 // secreta y solo avisa si está pagada. Así no hace falta otro secreto de firma.
 
 import { EmailMessage } from "cloudflare:email";
-import { descontarVenta } from "./inventario.js";
+import { descontarVenta, descontarPorLineas } from "./inventario.js";
 
 const DIAS_MARCA = 90; // cuánto se recuerda que un pedido ya se avisó
 
@@ -98,9 +98,7 @@ export function redactar(s) {
       : []),
     "── PARA PREPARAR ──",
     "• Sale en 24-48 h laborables. Paquete sin precio.",
-    s.payment_link
-      ? "• Venta fuera de la web: resta la pieza en el panel (Inventario › Vendida)."
-      : "• Stock ya descontado en el panel.",
+    "• Stock ya descontado en el panel (si alguna pieza no se pudo asignar, aparece en Inicio).",
     `• Ver el pago en Stripe: https://dashboard.stripe.com/${s.livemode ? "" : "test/"}${pi ? `payments/${pi}` : `checkout/sessions/${s.id}`}`,
   ].join("\r\n");
 
@@ -135,7 +133,10 @@ export async function avisarPedido(env, idSesion) {
   if (env.RESENAS && (await env.RESENAS.get(marca))) return "ya-avisado";
   const s = await leerSesion(env, idSesion);
   if (s.payment_status !== "paid" && s.payment_status !== "no_payment_required") return "sin-pagar";
-  await descontarVenta(env, idSesion); // solo ventas de la web; una sola vez
+  // Stock: venta de la web (lo guardado al crear la sesión) o venta por enlace (líneas de Stripe). Una sola vez.
+  if ((await descontarVenta(env, idSesion)) === "sin-registro") {
+    await descontarPorLineas(env, idSesion, s.line_items?.data || []);
+  }
   await enviar(env, s);
   if (env.RESENAS) await env.RESENAS.put(marca, String(Date.now()), { expirationTtl: DIAS_MARCA * 86400 });
   return "enviado";

@@ -7,6 +7,7 @@ import { comprobar, apuntarSesion, MENSAJES } from "./cupones.js";
 import { manejarPedidos } from "./pedidos.js";
 import { afiliadaValida, contarVisita, resumenAfiliadas } from "./afiliadas.js";
 import { cargarCatalogo, manejarInventario, varianteDe, guardarSesion } from "./inventario.js";
+import { manejarColaboradoras } from "./colaboradoras.js";
 
 const MAX_PIEZAS = 20;
 const ENVIO_CENTIMOS = 395;     // 3,95 € con una pieza
@@ -65,6 +66,12 @@ export default {
     // Panel de administración: inventario, movimientos y resumen
     if (url.pathname.startsWith("/api/admin/")) {
       const r = await manejarInventario(request, env, url);
+      if (r) return r;
+    }
+
+    // Colaboradoras: su progreso (con clave propia) y la gestión de claves desde el panel
+    if (url.pathname.startsWith("/api/admin/colaboradoras") || url.pathname === "/api/afiliada/progreso") {
+      const r = await manejarColaboradoras(request, env, url);
       if (r) return r;
     }
 

@@ -3,5 +3,6 @@ Allow: /
 Disallow: /pedido-confirmado
 Disallow: /admin/
 Disallow: /resenas-pendientes
+Disallow: /mi-progreso/
 
 Sitemap: https://sizygia.es/sitemap.xml

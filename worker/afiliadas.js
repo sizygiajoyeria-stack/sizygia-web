@@ -39,7 +39,7 @@ export async function contarVisita(env, c) {
   return true;
 }
 
-async function pagosDe(env, codigo) {
+export async function pagosDe(env, codigo) {
   // Búsqueda de Stripe sobre los PaymentIntent cobrados con esa afiliada.
   const q = `metadata['afiliada']:'${codigo}' AND status:'succeeded'`;
   const pagos = [];
