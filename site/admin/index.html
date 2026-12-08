@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel · Sizygia</title>
+  <meta name="description" content="Panel privado.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fbf8f3">
+  <link rel="stylesheet" href="/assets/css/estilos.css">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <style>
+    .admin-pestanas { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0 1.5rem; }
+    .admin-pestanas button { border: 1px solid #2e2318; background: transparent; padding: .5rem .9rem; cursor: pointer; font: inherit; }
+    .admin-pestanas button[aria-selected="true"] { background: #2e2318; color: #fbf8f3; }
+    .admin-seccion[hidden] { display: none; }
+    .admin-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .75rem; margin-bottom: 1.5rem; }
+    .admin-tarjetas div { border: 1px solid #e0d6c3; padding: .9rem; }
+    .admin-tarjetas strong { display: block; font-size: 1.5rem; }
+    .admin-tabla { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    .admin-tabla th, .admin-tabla td { border-bottom: 1px solid #e0d6c3; padding: .5rem .4rem; text-align: left; vertical-align: middle; }
+    .admin-tabla button { font: inherit; padding: .3rem .55rem; margin: .15rem; border: 1px solid #2e2318; background: #fbf8f3; cursor: pointer; }
+    .admin-stock-bajo { color: #5a1f24; font-weight: 600; }
+    .admin-fila-ajuste { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+    .admin-fila-ajuste select, .admin-fila-ajuste input { font: inherit; padding: .3rem; }
+    .admin-aviso { color: #5a1f24; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+  <header class="cabecera">
+    <div class="envoltorio fila">
+      <a class="logo" href="/" aria-label="Sizygia, inicio"><img src="/assets/marca/logo-marron.svg" alt="Sizygia" width="195" height="99"></a>
+    </div>
+  </header>
+  <main id="contenido">
+    <section class="seccion">
+      <div class="envoltorio">
+        <h1>Panel de administración</h1>
+        <form class="form-clave" data-clave>
+          <label for="clave">Clave del panel</label>
+          <input id="clave" type="password" autocomplete="current-password" required>
+          <button class="boton" type="submit">Entrar</button>
+          <p class="aviso-form admin-aviso" role="alert" data-aviso-clave hidden></p>
+        </form>
+
+        <div data-panel hidden>
+          <nav class="admin-pestanas" role="tablist" aria-label="Secciones">
+            <button type="button" role="tab" data-tab="inicio" aria-selected="true">Inicio</button>
+            <button type="button" role="tab" data-tab="inventario" aria-selected="false">Inventario</button>
+            <button type="button" role="tab" data-tab="resenas" aria-selected="false">Reseñas</button>
+            <button type="button" role="tab" data-tab="movimientos" aria-selected="false">Movimientos</button>
+          </nav>
+
+          <div class="admin-seccion" data-seccion="inicio">
+            <div class="admin-tarjetas">
+              <div>Pedidos este mes<strong data-ventas-n>—</strong></div>
+              <div>Cobrado este mes<strong data-ventas-eur>—</strong></div>
+              <div>Reseñas pendientes<strong data-resenas-n>—</strong></div>
+            </div>
+            <p class="ayuda" data-ventas-aviso hidden></p>
+            <h2>Stock bajo (2 unidades o menos)</h2>
+            <ul class="lista-panel" data-stock-bajo></ul>
+          </div>
+
+          <div class="admin-seccion" data-seccion="inventario" hidden>
+            <div class="admin-fila-ajuste">
+              <label for="canal">Canal de la venta</label>
+              <select id="canal" data-canal>
+                <option>Instagram</option>
+                <option>WhatsApp</option>
+                <option>Evento</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <p class="ayuda">«Vendida» resta una unidad y registra el canal. Las ventas de la web se descuentan solas.</p>
+            <table class="admin-tabla">
+              <thead><tr><th>Pieza</th><th>Variante</th><th>Stock</th><th>Acciones</th></tr></thead>
+              <tbody data-inventario></tbody>
+            </table>
+          </div>
+
+          <div class="admin-seccion" data-seccion="resenas" hidden>
+            <p class="ayuda">Comprueba que es una compra real antes de marcar «Compra verificada». El nombre y el correo completos se borran al publicar o rechazar.</p>
+            <h2>Pendientes</h2>
+            <ul class="lista-panel" data-pendientes></ul>
+            <h2>Publicadas</h2>
+            <ul class="lista-panel" data-publicadas></ul>
+          </div>
+
+          <div class="admin-seccion" data-seccion="movimientos" hidden>
+            <p class="ayuda">Últimos 100 cambios de stock, del más reciente al más antiguo.</p>
+            <table class="admin-tabla">
+              <thead><tr><th>Fecha</th><th>Pieza</th><th>Cambio</th><th>Stock</th><th>Canal</th></tr></thead>
+              <tbody data-movimientos></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/assets/js/admin.js" defer></script>
+</body>
+</html>

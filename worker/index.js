@@ -6,6 +6,7 @@ import { manejarResenas, iguales } from "./resenas.js";
 import { comprobar, apuntarSesion, MENSAJES } from "./cupones.js";
 import { manejarPedidos } from "./pedidos.js";
 import { afiliadaValida, contarVisita, resumenAfiliadas } from "./afiliadas.js";
+import { cargarCatalogo, manejarInventario, varianteDe, guardarSesion } from "./inventario.js";
 
 const MAX_PIEZAS = 20;
 const ENVIO_CENTIMOS = 395;     // 3,95 € con una pieza
@@ -18,9 +19,9 @@ function json(data, status = 200) {
   });
 }
 
+// Catálogo con el stock del inventario único (ver inventario.js).
 async function catalogo(env, origen) {
-  const res = await env.ASSETS.fetch(new URL("/data/catalogo.json", origen));
-  const { piezas, promo, laminas } = await res.json();
+  const { piezas, promo, laminas } = await cargarCatalogo(env, origen);
   return { piezas, promo, laminas };
 }
 
@@ -50,9 +51,20 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
+    // Catálogo para la web: el stock sale del inventario único, no del archivo
+    if (url.pathname === "/data/catalogo.json" && request.method === "GET") {
+      return json(await cargarCatalogo(env, url.origin));
+    }
+
     // Reseñas: envío, publicadas, fotos y panel privado
     if (url.pathname.startsWith("/api/resenas") || url.pathname.startsWith("/api/admin/") || url.pathname.startsWith("/resenas-img/")) {
       const r = await manejarResenas(request, env, url, ctx);
+      if (r) return r;
+    }
+
+    // Panel de administración: inventario, movimientos y resumen
+    if (url.pathname.startsWith("/api/admin/")) {
+      const r = await manejarInventario(request, env, url);
       if (r) return r;
     }
 
@@ -139,11 +151,20 @@ export default {
     const deLaminas = todas.filter((v) => v.lamina);
     const nJoyas = validas.reduce((s, v) => s + v.cantidad, 0);
     const nLaminas = deLaminas.reduce((s, v) => s + v.cantidad, 0);
-    const agotada = validas.find(({ pieza, variante }) => {
-      const v = pieza.variantes?.find((x) => x.nombre === variante) || pieza.variantes?.[0];
-      return v && typeof v.stock === "number" && v.stock < 1;
-    });
-    if (agotada) return json({ error: `${agotada.pieza.nombre} está agotada` }, 409);
+    // Stock: no se puede pedir más unidades de las que hay en el inventario.
+    const sinStock = (nombre, stock) => json({
+      error: stock > 0 ? `Solo quedan ${stock} de ${nombre}` : `${nombre} está agotada`,
+    }, 409);
+    for (const { pieza, variante, cantidad } of validas) {
+      const v = varianteDe(pieza, variante);
+      if (v && typeof v.stock === "number" && v.stock < cantidad) {
+        const nombre = pieza.nombre + (pieza.variantes?.length > 1 && v.nombre ? ` (${v.nombre})` : "");
+        return sinStock(nombre, v.stock);
+      }
+    }
+    for (const { lamina, cantidad } of deLaminas) {
+      if (typeof lamina.stock === "number" && lamina.stock < cantidad) return sinStock(lamina.nombre, lamina.stock);
+    }
 
     validas.forEach(({ pieza, variante: varianteElegida, cantidad }, i) => {
       const variante = varianteElegida && pieza.variantes?.length > 1 ? ` (${varianteElegida})` : "";
@@ -208,6 +229,11 @@ export default {
       return json({ error: "No se pudo iniciar el pago" }, 502);
     }
     if (cupon) await apuntarSesion(env, cupon.codigo, cupon.cupon, sesion.id);
+    // Qué se compró, para descontar el stock cuando se pague (ver inventario.js).
+    await guardarSesion(env, sesion.id, [
+      ...validas.map(({ pieza, variante, cantidad }) => ({ id: pieza.id, variante: varianteDe(pieza, variante)?.nombre || "", cantidad })),
+      ...deLaminas.map((v) => ({ id: v.lamina.id, variante: "", cantidad: v.cantidad })),
+    ]);
     return json({ url: sesion.url });
   },
 };

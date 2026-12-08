@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /pedido-confirmado
+Disallow: /admin/
+Disallow: /resenas-pendientes
 
 Sitemap: https://sizygia.es/sitemap.xml
