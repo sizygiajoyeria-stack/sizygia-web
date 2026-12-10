@@ -18,12 +18,11 @@
   <main id="contenido" class="panel-cuerpo" data-acceso>
     <div class="cabecera-panel reveal">
       <div>
-        <span class="eyebrow">Acceso privado</span>
         <h1 style="margin-top:.9rem;font-size:clamp(2.4rem,5vw,3.6rem);line-height:1">Panel de administración</h1>
       </div>
     </div>
     <div class="bento">
-      <div class="s-5">
+      <div class="s-6">
         <div class="caja reveal"><div class="nucleo">
           <form data-clave style="display:grid;gap:.8rem">
             <label for="clave" class="pn-etiqueta">Clave del panel</label>
@@ -38,6 +37,7 @@
 
   <div data-panel hidden>
     <nav class="isla" role="tablist" aria-label="Secciones">
+      <span class="marca">Sizygia</span>
       <button type="button" role="tab" data-tab="inicio" aria-selected="true">Inicio</button>
       <button type="button" role="tab" data-tab="inventario" aria-selected="false">Inventario</button>
       <button type="button" role="tab" data-tab="colaboradoras" aria-selected="false">Colaboradoras</button>
@@ -50,18 +50,17 @@
       <section data-seccion="inicio">
         <div class="cabecera-panel reveal">
           <div>
-            <span class="eyebrow">Resumen</span>
             <h2 style="margin-top:.9rem">Este mes</h2>
           </div>
         </div>
         <div class="bento">
-          <div class="s-7"><div class="caja reveal"><div class="nucleo">
+          <div class="s-6"><div class="caja oscura reveal"><div class="nucleo">
             <span class="pn-etiqueta">Pedidos pagados</span>
             <div class="cifra" data-ventas-n style="margin-top:.8rem">—</div>
             <p style="margin-top:.8rem" data-ventas-eur>—</p>
             <p class="pn-aviso" data-ventas-aviso hidden style="margin-top:.6rem"></p>
           </div></div></div>
-          <div class="s-5"><div class="caja reveal"><div class="nucleo">
+          <div class="s-6"><div class="caja reveal"><div class="nucleo">
             <span class="pn-etiqueta">Reseñas pendientes</span>
             <div class="cifra" data-resenas-n style="margin-top:.8rem">—</div>
             <p style="margin-top:.8rem">Por revisar en Reseñas.</p>
@@ -82,7 +81,6 @@
       <section data-seccion="inventario" hidden>
         <div class="cabecera-panel reveal">
           <div>
-            <span class="eyebrow">Inventario</span>
             <h2 style="margin-top:.9rem">Stock</h2>
           </div>
           <input type="search" class="pn-campo" placeholder="Buscar pieza" data-buscar aria-label="Buscar pieza" style="min-width:220px">
@@ -95,7 +93,6 @@
       <section data-seccion="colaboradoras" hidden>
         <div class="cabecera-panel reveal">
           <div>
-            <span class="eyebrow">Colaboradoras</span>
             <h2 style="margin-top:.9rem">Progreso y accesos</h2>
           </div>
         </div>
@@ -107,7 +104,6 @@
       <section data-seccion="resenas" hidden>
         <div class="cabecera-panel reveal">
           <div>
-            <span class="eyebrow">Reseñas</span>
             <h2 style="margin-top:.9rem">Moderación</h2>
           </div>
         </div>
@@ -122,7 +118,6 @@
       <section data-seccion="movimientos" hidden>
         <div class="cabecera-panel reveal">
           <div>
-            <span class="eyebrow">Historial</span>
             <h2 style="margin-top:.9rem">Movimientos</h2>
           </div>
         </div>

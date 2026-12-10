@@ -30,7 +30,9 @@
     ]);
   }
   function caja(clases, nucleo) {
-    return el("div", { "class": clases + " reveal" }, [el("div", { "class": "caja" }, [el("div", { "class": "nucleo" }, nucleo)])]);
+    var oscura = clases.indexOf("oscura") >= 0;
+    var exterior = clases.replace("oscura", "").trim();
+    return el("div", { "class": exterior + " reveal" }, [el("div", { "class": "caja" + (oscura ? " oscura" : "") }, [el("div", { "class": "nucleo" }, nucleo)])]);
   }
 
   // Revelado al entrar en pantalla (sin listeners de scroll)
@@ -54,7 +56,7 @@
   function sinAcceso(mensaje) {
     main.innerHTML = "";
     main.appendChild(caja("s-12", [
-      el("span", { "class": "eyebrow", texto: "Acceso privado" }),
+      el("span", { "class": "pn-etiqueta", texto: "Acceso privado" }),
       el("h2", { style: "margin:.9rem 0 .6rem", texto: "Entra para ver tu progreso" }),
       el("p", { texto: mensaje || "Desde la web, pulsa el icono de usuario y entra con tu código y tu clave personal." }),
       el("div", { "class": "pn-acciones" }, [el("a", { "class": "btn", href: "/", texto: "Ir a la web" })])
@@ -66,7 +68,6 @@
     main.innerHTML = "";
     var cabecera = el("div", { "class": "cabecera-panel reveal" }, [
       el("div", {}, [
-        el("span", { "class": "eyebrow", texto: "Tu progreso, " + p.codigo }),
         el("h1", { style: "margin-top:.8rem;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1", texto: "Hola, " + p.nombre })
       ]),
       el("button", { type: "button", "class": "btn contorno pequeno", texto: "Salir", onclick: salir })
@@ -76,12 +77,12 @@
     var notaNivel = p.nivel.alto ? "Nivel alto alcanzado." : p.nivel.faltan > 0 ? "Te faltan " + p.nivel.faltan + " pedidos para el nivel alto." : "";
 
     var bento = el("div", { "class": "bento" }, [
-      caja("s-7", [
+      caja("s-6 oscura", [
         el("span", { "class": "pn-etiqueta", texto: "Ventas atribuidas" }),
         el("div", { "class": "cifra", style: "margin-top:.8rem", texto: p.ventas }),
         el("p", { style: "margin-top:.8rem", texto: "Importe de productos, sin gastos de envío." })
       ]),
-      caja("s-5", [
+      caja("s-6", [
         el("span", { "class": "pn-etiqueta", texto: "Pedidos" }),
         el("div", { "class": "cifra", style: "margin-top:.8rem", texto: String(p.pedidos) }),
         el("p", { style: "margin-top:.8rem", texto: "Visitas registradas: " + p.visitas }),
@@ -94,7 +95,7 @@
         el("span", { "class": "pn-etiqueta", texto: "Nivel" }),
         bloqueBarra("Avance hacia el nivel alto", p.nivel.barra, notaNivel)
       ]),
-      caja("s-6", [
+      caja("s-6 oscura", [
         el("span", { "class": "pn-etiqueta", texto: "Joyas" }),
         el("div", { "class": "cifra", style: "margin-top:.8rem", texto: String(p.joyas.ganadas) }),
         bloqueBarra("Siguiente joya", p.joyas.barra, "Te faltan " + p.joyas.faltan + " pedidos para la siguiente.")

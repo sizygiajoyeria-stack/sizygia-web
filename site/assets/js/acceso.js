@@ -54,7 +54,6 @@
     el("div", { "class": "acc-caja" }, [
       el("div", { "class": "acc-nucleo" }, [
         cerrar,
-        el("span", { "class": "eyebrow", texto: "Acceso privado" }),
         el("h2", { texto: "Entrar" }),
         el("div", { "class": "acc-tabs", role: "tablist" }, [tabEquipo, tabColab]),
         formEquipo,

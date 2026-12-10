@@ -158,13 +158,13 @@
         if (!grupos[f.id]) { grupos[f.id] = []; orden.push(f.id); }
         grupos[f.id].push(f);
       });
-      orden.forEach(function (id) {
+      orden.forEach(function (id, idx) {
         var filas = grupos[id];
         var m = meta[id] || {};
         cont.appendChild(el("div", { "class": "s-4 reveal", "data-pieza": filas[0].nombre.toLowerCase() }, [
-          el("div", { "class": "caja" }, [
+          el("div", { "class": "caja" + (idx % 2 === 0 ? " oscura" : "") }, [
             el("div", { "class": "nucleo" }, [
-              el("span", { "class": "eyebrow", texto: m.universo || "Pieza" }),
+              el("span", { "class": "pn-etiqueta", texto: m.universo || "Pieza" }),
               el("h3", { style: "margin:.8rem 0 .2rem", texto: filas[0].nombre })
             ].concat(filas.map(filaStock)))
           ])
@@ -221,15 +221,15 @@
     return apiJson("/api/admin/colaboradoras").then(function (d) {
       var cont = document.querySelector("[data-colaboradoras]");
       cont.innerHTML = "";
-      d.colaboradoras.forEach(function (c) { cont.appendChild(tarjetaColaboradora(c)); });
+      d.colaboradoras.forEach(function (c, i) { cont.appendChild(tarjetaColaboradora(c, i)); });
     });
   }
-  function tarjetaColaboradora(c) {
+  function tarjetaColaboradora(c, i) {
     var p = c.progreso;
     var zona = el("div", {});
     var nucleo = [
       el("div", { style: "display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap" }, [
-        el("div", {}, [el("span", { "class": "eyebrow", texto: c.codigo }), el("h3", { style: "margin-top:.8rem", texto: c.nombre })]),
+        el("div", {}, [el("span", { "class": "pn-etiqueta", texto: c.codigo }), el("h3", { style: "margin-top:.8rem", texto: c.nombre })]),
         el("span", { "class": "pn-etiqueta", texto: c.activa ? "Activa" : "Pausada" })
       ])
     ];
@@ -261,7 +261,7 @@
     nucleo.push(el("div", { "class": "pn-acciones" }, [generar]));
     nucleo.push(zona);
 
-    return el("div", { "class": "s-6 reveal" }, [el("div", { "class": "caja" }, [el("div", { "class": "nucleo" }, nucleo)])]);
+    return el("div", { "class": "s-6 reveal" }, [el("div", { "class": "caja" + (i % 2 === 0 ? " oscura" : "") }, [el("div", { "class": "nucleo" }, nucleo)])]);
   }
   function estadistica(etiquetaTexto, valor) {
     return el("div", { "class": "stat" }, [el("span", { "class": "pn-etiqueta", texto: etiquetaTexto }), el("span", { "class": "stat-valor", texto: valor })]);
