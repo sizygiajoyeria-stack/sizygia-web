@@ -4,13 +4,15 @@
 // en KV (`acceso:{CÓDIGO}`) solo queda un hash con sal. Fer genera o renueva la clave desde /admin.
 // El progreso solo muestra cifras agregadas de su código: nada de datos de compradoras.
 //
-// Reglas (ver sizygia cerebro § 10). Lo que no esté claro aquí está marcado como interpretación.
+// Reglas (ver sizygia cerebro § 10). Los niveles y logros son solo visuales salvo lo que ya
+// estaba acordado: comisión, joyas y envío. Lo que no esté claro aquí está marcado como interpretación.
 
 import { AFILIADAS, pagosDe } from "./afiliadas.js";
 import { iguales } from "./inventario.js";
 
 const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sin 0/O ni 1/I
 const INTENTOS_HORA = 10;
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -21,19 +23,62 @@ function json(data, status = 200) {
 
 const euros = (c) => Math.round(c) / 100;
 
-// Cálculo del progreso a partir de las ventas acumuladas (no caducan ni se reinician).
-export function calcularProgreso(codigo, pedidos, productosCentimos, visitas) {
+// Escalas por número de pedidos. Los nombres son propuesta de diseño: pendientes de confirmar.
+// Para la estándar, «Nivel alto» (3 pedidos) es la regla acordada de comisión.
+const ESCALA_ESTANDAR = [
+  { desde: 0, nombre: "Iniciada" },
+  { desde: 2, nombre: "En marcha" },
+  { desde: 3, nombre: "Nivel alto" },
+  { desde: 5, nombre: "Constante" },
+  { desde: 10, nombre: "Veterana" },
+  { desde: 20, nombre: "Referente" },
+];
+// Elena (ELENAB) tiene su comisión fija desde el primer pedido, así que su escala empieza por la joya.
+const ESCALA_ELENAB = [
+  { desde: 0, nombre: "Iniciada" },
+  { desde: 5, nombre: "En marcha" },
+  { desde: 10, nombre: "Constante" },
+  { desde: 15, nombre: "Veterana" },
+  { desde: 20, nombre: "Referente" },
+];
+
+// Qué desbloquea cada tramo, según las condiciones acordadas.
+const DESBLOQUEOS_ESTANDAR = [
+  { hasta: 2, texto: "Segunda venta: una joya a tu elección" },
+  { hasta: 3, texto: "Tercera venta: comisión de 20 % en dinero o 30 % en joyas" },
+  { hasta: 5, texto: "Cada 5 ventas: una joya extra (se repite)" },
+];
+const DESBLOQUEOS_ELENAB = [
+  { hasta: 0, texto: "Desde tu primera venta: 20 % en dinero o 30 % en joyas" },
+  { hasta: 5, texto: "Cada 5 ventas: una joya a tu elección (se repite)" },
+];
+
+// Logros. «valor» se calcula con los datos del progreso; «soloEstandar» excluye a Elena.
+const LOGROS = [
+  { id: "primera-venta", nombre: "Primera venta", meta: 1, valor: (d) => d.pedidos },
+  { id: "cinco-ventas", nombre: "Cinco ventas", meta: 5, valor: (d) => d.pedidos },
+  { id: "diez-ventas", nombre: "Diez ventas", meta: 10, valor: (d) => d.pedidos },
+  { id: "primera-joya", nombre: "Primera joya ganada", meta: 1, valor: (d) => d.joyas },
+  { id: "pedido-amplio", nombre: "Más de tres joyas en un pedido", meta: 1, valor: (d) => d.pedidosAmplios },
+  { id: "nivel-alto", nombre: "Nivel alto", meta: 3, valor: (d) => d.pedidos, soloEstandar: true },
+];
+
+// Cálculo del progreso. `pagos`: [{ creado (ms), productos (céntimos), piezas (joyas) }].
+// `visitasPorMes`: { "AAAA-MM": n }.
+export function calcularProgreso(codigo, pagos, visitasPorMes) {
   const nombre = AFILIADAS[codigo]?.nombre || codigo;
   const especial = codigo === "ELENAB";
+  const pedidos = pagos.length;
+  const productosCent = pagos.reduce((s, p) => s + (p.productos || 0), 0);
+  const visitas = Object.values(visitasPorMes).reduce((s, n) => s + n, 0);
 
-  // Nivel de comisión
+  // Comisión (regla acordada, sin cambios)
   const nivelAlto = especial ? true : pedidos >= 3;
   const pctDinero = especial ? 20 : nivelAlto ? 20 : 15;
   const pctJoya = especial ? 30 : nivelAlto ? 30 : 25;
-  const nivelBarra = especial ? null : Math.round((Math.min(pedidos, 3) / 3) * 100);
 
-  // Joyas de recompensa. Interpretación: la primera joya en la 2.ª venta (solo para la estándar)
-  // y después una cada 5 ventas. Elena: una joya cada 5 ventas desde la primera.
+  // Joyas de recompensa (regla acordada): estándar, una en la 2.ª venta y luego una cada 5 con nivel alto;
+  // Elena, una cada 5 ventas desde la primera.
   const joyas = especial
     ? Math.floor(pedidos / 5)
     : (pedidos >= 2 ? 1 : 0) + (nivelAlto ? Math.floor(pedidos / 5) : 0);
@@ -41,19 +86,60 @@ export function calcularProgreso(codigo, pedidos, productosCentimos, visitas) {
   if (!especial && pedidos < 2) { baseJoya = 0; metaJoya = 2; }
   else { baseJoya = Math.floor(pedidos / 5) * 5; metaJoya = baseJoya + 5; }
   const joyaBarra = Math.round(((pedidos - baseJoya) / (metaJoya - baseJoya)) * 100);
+  const nivelBarra = especial ? null : Math.round((Math.min(pedidos, 3) / 3) * 100);
 
-  const productos = Math.round(productosCentimos || 0);
+  // Escala de niveles (solo visual; acumulada, no se reinicia)
+  const escala = especial ? ESCALA_ELENAB : ESCALA_ESTANDAR;
+  let idx = 0;
+  escala.forEach((r, i) => { if (pedidos >= r.desde) idx = i; });
+  const actual = escala[idx];
+  const siguiente = escala[idx + 1] || null;
+  const avanceNivel = siguiente
+    ? Math.round(((pedidos - actual.desde) / (siguiente.desde - actual.desde)) * 100)
+    : 100;
+
+  // Logros
+  const datos = { pedidos, joyas, pedidosAmplios: pagos.filter((p) => p.piezas >= 4).length };
+  const logros = LOGROS.filter((l) => !(l.soloEstandar && especial)).map((l) => {
+    const valor = Math.min(l.valor(datos), l.meta);
+    return { id: l.id, nombre: l.nombre, valor, meta: l.meta, desbloqueado: valor >= l.meta, porcentaje: Math.round((valor / l.meta) * 100) };
+  });
+
+  // Desbloqueos
+  const desbloqueos = (especial ? DESBLOQUEOS_ELENAB : DESBLOQUEOS_ESTANDAR).map((d) => ({
+    texto: d.texto,
+    desbloqueado: pedidos >= d.hasta,
+  }));
+
+  // Series para las gráficas
+  const ahora = new Date();
+  const meses = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth() - i, 1));
+    const clave = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+    const delMes = pagos.filter((p) => new Date(p.creado).toISOString().slice(0, 7) === clave);
+    meses.push({
+      clave,
+      etiqueta: MESES[d.getUTCMonth()],
+      pedidos: delMes.length,
+      ventas: euros(delMes.reduce((s, p) => s + (p.productos || 0), 0)),
+      visitas: visitasPorMes[clave] || 0,
+    });
+  }
+  let acumulado = 0;
+  const linea = [...pagos].sort((a, b) => a.creado - b.creado).map((p) => ({ fecha: p.creado, n: ++acumulado }));
+
   return {
     codigo,
     nombre,
     pedidos,
     visitas,
     conversion: visitas ? Math.round((pedidos / visitas) * 100) : null,
-    ventas: euros(productos),
+    ventas: euros(productosCent),
     comision: {
       pctDinero, pctJoya,
-      dinero: euros((productos * pctDinero) / 100),
-      joyas: euros((productos * pctJoya) / 100),
+      dinero: euros((productosCent * pctDinero) / 100),
+      joyas: euros((productosCent * pctJoya) / 100),
     },
     nivel: {
       alto: nivelAlto,
@@ -61,22 +147,39 @@ export function calcularProgreso(codigo, pedidos, productosCentimos, visitas) {
       faltan: especial ? 0 : Math.max(0, 3 - pedidos),
     },
     joyas: { ganadas: joyas, barra: Math.min(100, Math.max(0, joyaBarra)), faltan: metaJoya - pedidos },
+    niveles: {
+      actual: { numero: idx + 1, nombre: actual.nombre },
+      siguiente: siguiente ? { nombre: siguiente.nombre, faltan: siguiente.desde - pedidos } : null,
+      avance: Math.max(0, Math.min(100, avanceNivel)),
+      escala: escala.map((r, i) => ({ numero: i + 1, nombre: r.nombre, desde: r.desde, alcanzado: i <= idx })),
+    },
+    logros,
+    desbloqueos,
+    series: { meses, acumulado: linea },
     actualizado: new Date().toISOString(),
   };
 }
 
-async function visitasDe(env, codigo) {
-  if (!env.RESENAS) return 0;
-  let total = 0;
+// Visitas por mes: { "AAAA-MM": n }
+async function visitasPorMes(env, codigo) {
+  const salida = {};
+  if (!env.RESENAS) return salida;
   const lista = await env.RESENAS.list({ prefix: `ref-visitas:${codigo}:` });
-  for (const k of lista.keys) total += Number(await env.RESENAS.get(k.name)) || 0;
-  return total;
+  for (const k of lista.keys) {
+    const mes = k.name.split(":")[2];
+    salida[mes] = (salida[mes] || 0) + (Number(await env.RESENAS.get(k.name)) || 0);
+  }
+  return salida;
 }
 
 async function progresoAfiliada(env, codigo) {
   const pagos = env.STRIPE_SECRET_KEY ? await pagosDe(env, codigo) : [];
-  const productos = pagos.reduce((s, p) => s + (Number(p.metadata?.productos_centimos) || 0), 0);
-  return calcularProgreso(codigo, pagos.length, productos, await visitasDe(env, codigo));
+  const normalizados = pagos.map((p) => ({
+    creado: (p.created || 0) * 1000,
+    productos: Number(p.metadata?.productos_centimos) || 0,
+    piezas: Number(p.metadata?.piezas_joyas) || 0,
+  }));
+  return calcularProgreso(codigo, normalizados, await visitasPorMes(env, codigo));
 }
 
 async function hashClave(sal, clave) {

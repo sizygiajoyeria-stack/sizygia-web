@@ -11,6 +11,8 @@
   var clave = sessionStorage.getItem(CLAVE_KEY) || "";
   var nombres = {};
   var meta = {};
+  var G = window.SizygiaGraficas;
+  var moneda = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
 
   // ── Utilidades ───────────────────────────────────────────
   function api(ruta, op) {
@@ -54,6 +56,7 @@
     if (!total) return 0;
     return Math.max(0, Math.min(100, Math.round((valor / total) * 100)));
   }
+  function plural(n, uno, muchos) { return n + " " + (n === 1 ? uno : muchos); }
   function etiqueta(f) { return f.variante ? nombres[f.id] + " (" + f.variante + ")" : nombres[f.id] || f.id; }
   function barra(valor, bajo) {
     var b = el("div", { "class": "pn-barra" + (bajo ? " bajo" : "") });
@@ -123,7 +126,7 @@
           el("span", { "class": "pn-num pn-aviso", texto: f.stock === 0 ? "Agotada" : "Quedan " + f.stock })
         ]));
       });
-      return pintarSinAsignar(d.sinAsignar);
+      return pintarSinAsignar(d.sinAsignar).then(graficasInicio);
     });
   }
   function pintarSinAsignar(n) {
@@ -143,6 +146,43 @@
             post("/api/admin/sin-asignar/resolver", { clave: it.clave }).then(function () { refrescar("inicio"); }).catch(alertar);
           })
         ]));
+      });
+    });
+  }
+  // Gráficas de Inicio: stock disponible (anillo) y pedidos por colaboradora (barras)
+  function graficasInicio() {
+    var stockCont = document.querySelector("[data-stock-anillo]");
+    var colabCont = document.querySelector("[data-barras-colab]");
+    return Promise.all([apiJson("/api/admin/inventario"), apiJson("/api/admin/colaboradoras")]).then(function (r) {
+      var inv = r[0], col = r[1];
+      var inicialTotal = 0, stockTotal = 0;
+      inv.filas.forEach(function (f) {
+        if (typeof f.stock === "number" && typeof f.inicial === "number" && f.inicial > 0) {
+          inicialTotal += f.inicial;
+          stockTotal += f.stock;
+        }
+      });
+      stockCont.innerHTML = "";
+      if (!inicialTotal) {
+        stockCont.appendChild(el("p", { "class": "pn-vacio", texto: "Sin piezas con control de stock." }));
+      } else {
+        var porcentaje = pct(stockTotal, inicialTotal);
+        stockCont.appendChild(el("div", { "class": "pn-centro" }, [
+          G.anillo(porcentaje, { tamano: 200, grosor: 12, centro: porcentaje + " %", sub: stockTotal + " de " + inicialTotal + " unidades", aria: "Stock disponible " + porcentaje + " %" })
+        ]));
+        stockCont.appendChild(el("p", { "class": "pn-nota", texto: "Disponible frente al stock de partida. Las láminas no entran en este cálculo." }));
+      }
+      colabCont.innerHTML = "";
+      var filas = col.colaboradoras.filter(function (c) { return c.progreso; }).map(function (c) {
+        return { etiqueta: c.nombre, valor: c.progreso.pedidos, texto: plural(c.progreso.pedidos, "pedido", "pedidos") };
+      });
+      if (!filas.length) colabCont.appendChild(el("p", { "class": "pn-vacio", texto: "Todavía no hay pedidos de colaboradoras." }));
+      else colabCont.appendChild(G.barrasHorizontales(filas));
+      revelar(document.querySelector('[data-seccion="inicio"]'));
+    }).catch(function (e) {
+      [stockCont, colabCont].forEach(function (c) {
+        c.innerHTML = "";
+        c.appendChild(el("p", { "class": "pn-aviso", texto: "No se pudieron cargar las gráficas: " + e.message }));
       });
     });
   }
@@ -221,31 +261,64 @@
     return apiJson("/api/admin/colaboradoras").then(function (d) {
       var cont = document.querySelector("[data-colaboradoras]");
       cont.innerHTML = "";
+      var conDatos = d.colaboradoras.filter(function (c) { return c.progreso; });
+      if (conDatos.length) cont.appendChild(comparativa(conDatos));
       d.colaboradoras.forEach(function (c, i) { cont.appendChild(tarjetaColaboradora(c, i)); });
     });
+  }
+  function comparativa(lista) {
+    return el("div", { "class": "s-12 reveal" }, [el("div", { "class": "caja" }, [el("div", { "class": "nucleo" }, [
+      el("span", { "class": "pn-etiqueta", texto: "Comparativa" }),
+      el("p", { texto: "Pedidos acumulados de cada colaboradora, y ventas atribuidas." }),
+      G.barrasHorizontales(lista.map(function (c) {
+        return { etiqueta: c.nombre, valor: c.progreso.pedidos, texto: plural(c.progreso.pedidos, "pedido", "pedidos") + ", " + moneda.format(c.progreso.ventas) };
+      }))
+    ])])]);
   }
   function tarjetaColaboradora(c, i) {
     var p = c.progreso;
     var zona = el("div", {});
     var nucleo = [
       el("div", { style: "display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap" }, [
-        el("div", {}, [el("span", { "class": "pn-etiqueta", texto: c.codigo }), el("h3", { style: "margin-top:.8rem", texto: c.nombre })]),
+        el("div", {}, [el("span", { "class": "pn-etiqueta", texto: c.codigo }), el("h3", { style: "margin-top:.6rem", texto: c.nombre })]),
         el("span", { "class": "pn-etiqueta", texto: c.activa ? "Activa" : "Pausada" })
       ])
     ];
     if (c.error || !p) {
       nucleo.push(el("p", { "class": "pn-aviso", texto: c.error || "Sin datos todavía." }));
     } else {
-      nucleo.push(el("div", { "class": "stats" }, [
-        estadistica("Pedidos", String(p.pedidos)),
-        estadistica("Ventas", p.ventas),
-        estadistica("Visitas", String(p.visitas)),
-        estadistica("Conversión", p.conversion === null ? "—" : p.conversion + "%")
+      var n = p.niveles;
+      var conversion = p.conversion === null ? "—" : p.conversion + "%";
+      nucleo.push(el("div", { "class": "pn-nivel" }, [
+        G.anillo(n.avance, {
+          tamano: 130, grosor: 10,
+          centro: n.actual.nombre,
+          sub: n.siguiente ? "hacia " + n.siguiente.nombre : "completo",
+          aria: "Nivel " + n.actual.nombre + ", avance " + n.avance + " %"
+        }),
+        el("div", { "class": "stats", style: "margin:0;flex:1 1 180px" }, [
+          estadistica("Pedidos", String(p.pedidos)),
+          estadistica("Ventas", moneda.format(p.ventas)),
+          estadistica("Visitas", String(p.visitas)),
+          estadistica("Conversión", conversion)
+        ])
       ]));
-      var notaNivel = p.nivel.alto ? "Nivel alto alcanzado" : p.nivel.faltan > 0 ? "Faltan " + p.nivel.faltan + " pedidos para el nivel alto" : "";
-      nucleo.push(bloqueBarra("Nivel", p.nivel.barra, notaNivel));
-      nucleo.push(bloqueBarra("Siguiente joya", p.joyas.barra, "Joyas ganadas: " + p.joyas.ganadas + ", faltan " + p.joyas.faltan + " pedidos"));
-      nucleo.push(el("p", { "class": "pn-nota", texto: "Comisión en dinero: " + p.comision.dinero + " (" + p.comision.pctDinero + " %), en joyas: " + p.comision.joyas + " (" + p.comision.pctJoya + " %)" }));
+      nucleo.push(G.lineaAcumulada(p.series.acumulado, {
+        meta: n.siguiente ? p.pedidos + n.siguiente.faltan : 0,
+        etiquetaMeta: n.siguiente ? n.siguiente.nombre : ""
+      }));
+      nucleo.push(el("span", { "class": "pn-etiqueta", style: "margin-top:.9rem", texto: "Pedidos por mes" }));
+      nucleo.push(G.columnas(p.series.meses.map(function (m) { return { etiqueta: m.etiqueta, valor: m.pedidos }; })));
+      var logrosHechos = p.logros.filter(function (l) { return l.desbloqueado; }).length;
+      nucleo.push(el("span", { "class": "pn-etiqueta", style: "margin-top:.9rem", texto: "Logros: " + logrosHechos + " de " + p.logros.length }));
+      nucleo.push(el("ul", { "class": "pn-barras" }, p.logros.map(function (l) {
+        return el("li", {}, [
+          el("div", { "class": "pn-barras-cab" }, [el("span", { texto: l.nombre }), el("span", { "class": "pn-num", texto: l.desbloqueado ? "Hecho" : l.valor + "/" + l.meta })]),
+          barra(l.porcentaje)
+        ]);
+      })));
+      nucleo.push(bloqueBarra("Siguiente joya", p.joyas.barra, "Joyas ganadas: " + p.joyas.ganadas + ", faltan " + plural(p.joyas.faltan, "pedido", "pedidos")));
+      nucleo.push(el("p", { "class": "pn-nota", texto: "Comisión en dinero: " + moneda.format(p.comision.dinero) + " (" + p.comision.pctDinero + " %), en joyas: " + moneda.format(p.comision.joyas) + " (" + p.comision.pctJoya + " %)" }));
     }
 
     var generar = btn(c.tieneClave ? "Renovar clave" : "Generar clave", "contorno pequeno", function () {

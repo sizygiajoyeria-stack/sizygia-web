@@ -246,6 +246,111 @@ body.panel .pn-campo {
 }
 body.panel .pn-campo::placeholder { color: var(--pn-texto-suave); }
 
+/* Gráficas (graficas.js): SVG y HTML, colores por tokens, movimiento solo con transform */
+body.panel {
+  --pn-trazo: var(--pn-ebano);
+  --pn-pista: rgba(26, 20, 16, 0.08);
+  --pn-acento: var(--pn-oro);
+  --pn-oro-texto: #7a5c24;
+  --pn-base-grafica: rgba(26, 20, 16, 0.14);
+  --pn-marca-tenue: rgba(26, 20, 16, 0.05);
+}
+body.panel .caja.oscura {
+  --pn-trazo: var(--pn-champan);
+  --pn-pista: rgba(232, 213, 163, 0.16);
+  --pn-acento: var(--pn-champan);
+  --pn-base-grafica: rgba(232, 213, 163, 0.22);
+  --pn-marca-tenue: rgba(232, 213, 163, 0.08);
+}
+
+/* Anillos de porcentaje */
+body.panel .pn-anillo { position: relative; width: 100%; aspect-ratio: 1 / 1; margin: 0 auto; }
+body.panel .pn-anillo > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+body.panel .pn-anillo-pista { stroke: var(--pn-pista); }
+body.panel .pn-anillo-valor { stroke: var(--pn-trazo); }
+body.panel .pn-anillo-centro {
+  position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
+  padding: 16%; gap: 0.2rem;
+}
+body.panel .pn-anillo-centro strong {
+  font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500;
+  font-size: clamp(1.45rem, 3.2vw, 2.05rem); line-height: 1.02; color: var(--pn-texto);
+}
+body.panel .caja.oscura .pn-anillo-centro strong { color: var(--pn-champan); }
+body.panel .pn-anillo-centro span { font-size: 0.85rem; line-height: 1.3; color: var(--pn-texto-suave); }
+body.panel .caja.oscura .pn-anillo-centro span { color: var(--pn-texto-suave-oscuro); }
+body.panel .pn-anillo-chico .pn-anillo-centro { padding: 22%; }
+body.panel .pn-anillo-chico .pn-anillo-centro strong { font-size: 0.95rem; }
+body.panel .pn-nivel { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; margin-top: 0.8rem; }
+body.panel .pn-nivel > p { flex: 1 1 200px; font-size: 1.05rem; }
+body.panel .pn-nivel .pn-anillo-centro { padding: 22%; }
+body.panel .pn-nivel .pn-anillo-centro strong { font-size: 1.1rem; line-height: 1.05; }
+body.panel .pn-nivel .pn-anillo-centro span { font-size: 0.75rem; }
+body.panel .pn-centro { display: grid; place-items: center; margin-top: 0.6rem; }
+
+/* Línea acumulada */
+body.panel .pn-grafica { margin-top: 0.9rem; }
+body.panel .pn-grafica > svg { width: 100%; height: auto; display: block; overflow: visible; }
+body.panel .pn-grafica-base { stroke: var(--pn-base-grafica); stroke-width: 1; }
+body.panel .pn-grafica-meta { stroke: var(--pn-acento); stroke-width: 1.5; stroke-dasharray: 4 6; }
+body.panel .pn-grafica-linea { stroke: var(--pn-trazo); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+body.panel .pn-grafica-punto { fill: var(--pn-trazo); }
+body.panel .pn-grafica-texto { font-family: "Jost", system-ui, sans-serif; font-size: 12px; fill: var(--pn-texto-suave); }
+body.panel .caja.oscura .pn-grafica-texto { fill: var(--pn-texto-suave-oscuro); }
+body.panel .pn-grafica-valor { font-family: "Cormorant Garamond", Georgia, serif; font-size: 20px; fill: var(--pn-trazo); }
+
+/* Columnas (solo scaleY al entrar en pantalla) */
+body.panel .pn-columnas {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  gap: 0.7rem; align-items: end; height: 210px; margin-top: 1rem;
+}
+body.panel .pn-columna { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; height: 100%; min-height: 0; gap: 0.4rem; }
+body.panel .pn-columna-valor { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.15rem; line-height: 1; color: var(--pn-texto); }
+body.panel .caja.oscura .pn-columna-valor { color: var(--pn-champan); }
+body.panel .pn-columna-pista {
+  width: 100%; max-width: 44px; height: 100%; min-height: 0;
+  background: var(--pn-marca-tenue); border-radius: 0.5rem; display: flex; align-items: flex-end; overflow: hidden;
+}
+body.panel .pn-columna-pista > i {
+  display: block; width: 100%; height: 100%; background: var(--pn-trazo); border-radius: 0.5rem;
+  transform-origin: center bottom; transform: scaleY(0); transition: transform 1.2s var(--pn-ease);
+}
+body.panel .is-visible .pn-columna-pista > i { transform: scaleY(var(--p, 0)); }
+body.panel .pn-columna-etiqueta { font-size: 0.85rem; color: var(--pn-texto-suave); }
+
+/* Barras horizontales con cifra */
+body.panel .pn-barras { list-style: none; padding: 0; margin: 0.9rem 0 0; display: grid; gap: 1rem; }
+body.panel .pn-barras-cab { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+body.panel .pn-barras .pn-barra { margin: 0.4rem 0 0; }
+
+/* Camino de niveles */
+body.panel .pn-camino { list-style: none; padding: 0; margin: 1rem 0 1.4rem; display: grid; gap: 0.3rem; }
+body.panel .pn-camino-paso { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 0.9rem; align-items: center; color: var(--pn-texto-suave); }
+body.panel .pn-camino-paso strong { display: block; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; font-size: 1.2rem; line-height: 1.1; color: var(--pn-texto); }
+body.panel .pn-camino-paso span { font-size: 0.9rem; }
+body.panel .pn-camino-nodo { width: 22px; height: 22px; border-radius: 50%; background: var(--pn-marca-tenue); box-shadow: inset 0 0 0 2px var(--pn-base-grafica); }
+body.panel .pn-camino-paso.alcanzado .pn-camino-nodo { background: var(--pn-acento); box-shadow: none; }
+body.panel .pn-camino-paso.actual .pn-camino-nodo { background: var(--pn-acento); outline: 2px solid var(--pn-acento); outline-offset: 4px; }
+body.panel .pn-camino-paso.actual strong { color: var(--pn-trazo); }
+
+/* Qué se desbloquea */
+body.panel .pn-desbloqueos { list-style: none; padding: 0; margin: 0.6rem 0 0; display: grid; gap: 0.6rem; }
+body.panel .pn-desbloqueos li { display: grid; grid-template-columns: 6.8rem minmax(0, 1fr); gap: 0.8rem; align-items: baseline; color: var(--pn-texto-suave); }
+body.panel .pn-desbloqueos li.on { color: var(--pn-texto); }
+body.panel .pn-estado { font-size: 0.82rem; }
+body.panel .pn-desbloqueos li.on .pn-estado { color: var(--pn-oro-texto); }
+
+/* Logros: medallas en cuadrícula */
+body.panel .pn-logros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+body.panel .pn-logro {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center;
+  padding: 1rem 1.1rem; border-radius: 1.25rem; background: var(--pn-marfil);
+}
+body.panel .pn-logro.desbloqueado { background: rgba(232, 213, 163, 0.45); }
+body.panel .pn-logro.desbloqueado .pn-anillo-valor { stroke: var(--pn-oro); }
+body.panel .pn-logro strong { display: block; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; font-size: 1.2rem; line-height: 1.1; color: var(--pn-texto); }
+body.panel .pn-logro span { font-size: 0.9rem; color: var(--pn-texto-suave); }
+
 /* Entrada al hacer scroll (IntersectionObserver, nunca listeners de scroll) */
 html.js body.panel .reveal {
   opacity: 0;
@@ -263,10 +368,15 @@ html.js body.panel .reveal.is-visible { opacity: 1; transform: none; }
   body.panel .fila-stock { grid-template-columns: 1fr; }
   body.panel .fila-num { align-items: flex-start; }
   body.panel .stats { grid-template-columns: 1fr 1fr; }
+  body.panel .pn-logros { grid-template-columns: 1fr; }
+  body.panel .pn-columnas { height: 180px; gap: 0.5rem; }
+  body.panel .pn-columna-etiqueta { font-size: 0.8rem; }
+  body.panel .pn-desbloqueos li { grid-template-columns: 1fr; gap: 0.15rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   body.panel *, body.panel *::before, body.panel *::after { transition-duration: 0.01ms !important; animation: none !important; }
   html.js body.panel .reveal { opacity: 1; transform: none; }
   body.panel .pn-barra > i { transform: scaleX(var(--p, 0)); }
+  body.panel .pn-columna-pista > i { transform: scaleY(var(--p, 0)); }
 }

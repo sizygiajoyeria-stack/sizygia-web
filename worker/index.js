@@ -200,6 +200,7 @@ export default {
       params.set("metadata[afiliada]", afiliada);
       params.set("payment_intent_data[metadata][afiliada]", afiliada);
       params.set("payment_intent_data[metadata][productos_centimos]", String(productos));
+      params.set("payment_intent_data[metadata][piezas_joyas]", String(nJoyas));
     }
     const gratisAfiliada = !!afiliada && nJoyas >= 1;
     // Código de envío gratis (por reseña): solo se gasta si de verdad había que pagar envío.
