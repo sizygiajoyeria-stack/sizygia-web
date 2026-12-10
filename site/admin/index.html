@@ -3,36 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Panel · Sizygia</title>
+  <title>Panel de Sizygia</title>
   <meta name="description" content="Panel privado.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#fbf8f3">
+  <meta name="theme-color" content="#1a1410">
   <script>document.documentElement.classList.add("js");</script>
-  <link rel="preload" href="/assets/fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/estilos.css">
   <link rel="stylesheet" href="/assets/css/panel.css">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 </head>
 <body class="panel">
-  <a class="saltar" href="#contenido">Ir al contenido</a>
-
   <!-- Acceso: clave del equipo -->
   <main id="contenido" class="panel-cuerpo" data-acceso>
     <div class="cabecera-panel reveal">
       <div>
-        <span class="eyebrow">Sizygia · privado</span>
-        <h1 style="margin-top:.8rem;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1">Panel de administración</h1>
+        <span class="eyebrow">Acceso privado</span>
+        <h1 style="margin-top:.9rem;font-size:clamp(2.4rem,5vw,3.6rem);line-height:1">Panel de administración</h1>
       </div>
     </div>
     <div class="bento">
       <div class="s-5">
         <div class="caja reveal"><div class="nucleo">
-          <form data-clave style="display:grid;gap:.7rem">
+          <form data-clave style="display:grid;gap:.8rem">
             <label for="clave" class="pn-etiqueta">Clave del panel</label>
-            <input id="clave" type="password" autocomplete="current-password" required
-              style="border:1px solid rgba(46,35,24,.14);border-radius:999px;padding:.8rem 1.1rem;background:#fbf8f3;font:inherit;font-size:1rem">
-            <button class="btn" type="submit" style="justify-self:start">Entrar <span class="ico-btn" aria-hidden="true">→</span></button>
+            <input id="clave" class="pn-campo" type="password" autocomplete="current-password" required>
+            <button class="btn" type="submit" style="justify-self:start">Entrar</button>
             <p class="pn-aviso" role="alert" data-aviso-clave hidden></p>
           </form>
         </div></div>
@@ -55,7 +51,7 @@
         <div class="cabecera-panel reveal">
           <div>
             <span class="eyebrow">Resumen</span>
-            <h2 style="margin-top:.8rem">Este mes</h2>
+            <h2 style="margin-top:.9rem">Este mes</h2>
           </div>
         </div>
         <div class="bento">
@@ -73,7 +69,7 @@
           <div class="s-12" data-bloque-sin-asignar hidden><div class="caja reveal"><div class="nucleo">
             <span class="pn-etiqueta">Ventas sin asignar</span>
             <p style="margin:.6rem 0 1rem">Stripe cobró algo que no se pudo emparejar con una pieza. Ajusta el stock en Inventario y marca como resuelto.</p>
-            <ul class="lista" data-sin-asignar style="list-style:none;padding:0;margin:0;display:grid;gap:.6rem"></ul>
+            <ul data-sin-asignar style="list-style:none;padding:0;margin:0;display:grid;gap:.6rem"></ul>
           </div></div></div>
           <div class="s-12"><div class="caja reveal"><div class="nucleo">
             <span class="pn-etiqueta">Stock bajo (2 unidades o menos)</span>
@@ -87,12 +83,11 @@
         <div class="cabecera-panel reveal">
           <div>
             <span class="eyebrow">Inventario</span>
-            <h2 style="margin-top:.8rem">Stock</h2>
+            <h2 style="margin-top:.9rem">Stock</h2>
           </div>
-          <input type="search" placeholder="Buscar pieza" data-buscar aria-label="Buscar pieza"
-            style="border:1px solid rgba(46,35,24,.14);border-radius:999px;padding:.6rem 1rem;background:#fffdf9;font:inherit;min-width:220px">
+          <input type="search" class="pn-campo" placeholder="Buscar pieza" data-buscar aria-label="Buscar pieza" style="min-width:220px">
         </div>
-        <p style="margin-bottom:1.4rem">Las ventas de la web y por enlace de pago se descuentan solas. Usa los botones solo para correcciones.</p>
+        <p style="margin-bottom:1.4rem">Las ventas de la web y por enlace de pago se descuentan solas. Usa las correcciones solo para errores.</p>
         <div class="bento" data-inventario></div>
       </section>
 
@@ -101,7 +96,7 @@
         <div class="cabecera-panel reveal">
           <div>
             <span class="eyebrow">Colaboradoras</span>
-            <h2 style="margin-top:.8rem">Progreso y accesos</h2>
+            <h2 style="margin-top:.9rem">Progreso y accesos</h2>
           </div>
         </div>
         <p style="margin-bottom:1.4rem">Cada colaboradora entra desde el icono de usuario de la web con su código y su clave. Aquí generas o renuevas esa clave: se muestra una sola vez.</p>
@@ -113,7 +108,7 @@
         <div class="cabecera-panel reveal">
           <div>
             <span class="eyebrow">Reseñas</span>
-            <h2 style="margin-top:.8rem">Moderación</h2>
+            <h2 style="margin-top:.9rem">Moderación</h2>
           </div>
         </div>
         <p style="margin-bottom:1.4rem">Comprueba que es una compra real antes de marcar «Compra verificada». El nombre y el correo completos se borran al publicar o rechazar.</p>
@@ -128,13 +123,13 @@
         <div class="cabecera-panel reveal">
           <div>
             <span class="eyebrow">Historial</span>
-            <h2 style="margin-top:.8rem">Movimientos</h2>
+            <h2 style="margin-top:.9rem">Movimientos</h2>
           </div>
         </div>
         <div class="caja reveal"><div class="nucleo" style="overflow-x:auto">
           <table style="width:100%;border-collapse:collapse;font-size:.95rem">
-            <thead><tr style="text-align:left;color:#6b5a44;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase">
-              <th style="padding:.5rem .4rem">Fecha</th><th style="padding:.5rem .4rem">Pieza</th><th style="padding:.5rem .4rem">Cambio</th><th style="padding:.5rem .4rem">Stock</th><th style="padding:.5rem .4rem">Origen</th>
+            <thead><tr style="text-align:left;color:var(--pn-texto-suave);font-size:.85rem">
+              <th style="padding:.6rem .4rem">Fecha</th><th style="padding:.6rem .4rem">Pieza</th><th style="padding:.6rem .4rem">Cambio</th><th style="padding:.6rem .4rem">Stock</th><th style="padding:.6rem .4rem">Origen</th>
             </tr></thead>
             <tbody data-movimientos></tbody>
           </table>

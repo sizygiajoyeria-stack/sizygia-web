@@ -7,36 +7,12 @@
   if (!anclaBolsa) return;
   window.__sizygiaAcceso = true;
 
-  var ESTILOS = [
-    ".acc-velo{position:fixed;inset:0;z-index:60;background:rgba(26,20,16,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .6s cubic-bezier(.32,.72,0,1)}",
-    ".acc-velo.abierto{opacity:1;pointer-events:auto}",
-    ".acc-dialogo{position:fixed;left:50%;top:50%;z-index:61;width:min(420px,calc(100vw - 2rem));transform:translate(-50%,-46%) scale(.98);opacity:0;pointer-events:none;transition:transform .8s cubic-bezier(.32,.72,0,1),opacity .6s cubic-bezier(.32,.72,0,1)}",
-    ".acc-dialogo.abierto{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}",
-    ".acc-caja{background:rgba(46,35,24,.035);border:1px solid rgba(46,35,24,.07);border-radius:2rem;padding:.4rem}",
-    ".acc-nucleo{background:#fffdf9;border-radius:calc(2rem - .4rem);padding:1.6rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 40px 80px -50px rgba(46,35,24,.5);font-family:Jost,system-ui,sans-serif;color:#1a1410}",
-    ".acc-nucleo h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:1.9rem;line-height:1;margin:.7rem 0 1rem}",
-    ".acc-tabs{display:flex;gap:.3rem;background:rgba(46,35,24,.05);border-radius:999px;padding:.25rem;margin-bottom:1.1rem}",
-    ".acc-tabs button{flex:1;border:0;border-radius:999px;padding:.5rem .6rem;background:transparent;font:inherit;font-size:.9rem;cursor:pointer;color:#6b5a44;transition:background .6s cubic-bezier(.32,.72,0,1),color .6s cubic-bezier(.32,.72,0,1)}",
-    ".acc-tabs button[aria-selected=true]{background:#2e2318;color:#fbf8f3}",
-    ".acc-form{display:grid;gap:.6rem}",
-    ".acc-form[hidden]{display:none}",
-    ".acc-form label{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:#6b5a44}",
-    ".acc-form input{border:1px solid rgba(46,35,24,.14);border-radius:999px;padding:.75rem 1.1rem;background:#fbf8f3;font:inherit;font-size:1rem;outline:none;transition:border-color .6s cubic-bezier(.32,.72,0,1)}",
-    ".acc-form input:focus{border-color:#c8a96e}",
-    ".acc-form button{margin-top:.5rem;border:0;border-radius:999px;padding:.8rem 1.2rem;background:#2e2318;color:#fbf8f3;font:inherit;cursor:pointer;transition:transform .6s cubic-bezier(.32,.72,0,1),background .6s cubic-bezier(.32,.72,0,1)}",
-    ".acc-form button:hover{background:#1a1410}",
-    ".acc-form button:active{transform:scale(.98)}",
-    ".acc-aviso{min-height:1.2em;font-size:.9rem;color:#5a1f24;margin:.2rem 0 0}",
-    ".acc-cerrar{position:absolute;top:1rem;right:1rem;width:2.2rem;height:2.2rem;border-radius:999px;border:0;background:rgba(46,35,24,.06);cursor:pointer;display:grid;place-items:center}",
-    ".acc-nucleo{position:relative}",
-    ".acc-btn{display:inline-grid;place-items:center;width:2.6rem;height:2.6rem;border:0;background:transparent;cursor:pointer;color:inherit}",
-    ".acc-btn svg{width:22px;height:22px}",
-    "@media (prefers-reduced-motion:reduce){.acc-velo,.acc-dialogo,.acc-tabs button,.acc-form input,.acc-form button{transition:none!important}}"
-  ].join("");
-
-  var estilo = document.createElement("style");
-  estilo.textContent = ESTILOS;
-  document.head.appendChild(estilo);
+  if (!document.querySelector("link[href=\"/assets/css/acceso.css\"]")) {
+    var hoja = document.createElement("link");
+    hoja.rel = "stylesheet";
+    hoja.href = "/assets/css/acceso.css";
+    document.head.appendChild(hoja);
+  }
 
   function el(tag, attrs, hijos) {
     var e = document.createElement(tag);

@@ -1,4 +1,4 @@
-// Sizygia · Panel de administración (/admin). Inicio, inventario, colaboradoras, reseñas y movimientos.
+// Sizygia, Panel de administración (/admin). Inicio, inventario, colaboradoras, reseñas y movimientos.
 // La clave vive solo en esta pestaña (sessionStorage). Las barras se animan al entrar en pantalla (IntersectionObserver).
 (function () {
   var CLAVE_KEY = "sizygia-panel";
@@ -137,7 +137,7 @@
         ul.appendChild(el("li", { "class": "fila-stock" }, [
           el("span", {}, [
             el("strong", { texto: it.descripcion || "Línea sin descripción" }),
-            " · " + (it.cantidad || 1) + " ud. · " + fecha(it.fecha)
+            ", " + (it.cantidad || 1) + " ud., " + fecha(it.fecha)
           ]),
           btn("Resuelto", "contorno pequeno", function () {
             post("/api/admin/sin-asignar/resolver", { clave: it.clave }).then(function () { refrescar("inicio"); }).catch(alertar);
@@ -244,8 +244,8 @@
       ]));
       var notaNivel = p.nivel.alto ? "Nivel alto alcanzado" : p.nivel.faltan > 0 ? "Faltan " + p.nivel.faltan + " pedidos para el nivel alto" : "";
       nucleo.push(bloqueBarra("Nivel", p.nivel.barra, notaNivel));
-      nucleo.push(bloqueBarra("Siguiente joya", p.joyas.barra, "Joyas ganadas: " + p.joyas.ganadas + " · faltan " + p.joyas.faltan + " pedidos"));
-      nucleo.push(el("p", { "class": "pn-nota", texto: "Comisión en dinero: " + p.comision.dinero + " (" + p.comision.pctDinero + " %) · en joyas: " + p.comision.joyas + " (" + p.comision.pctJoya + " %)" }));
+      nucleo.push(bloqueBarra("Siguiente joya", p.joyas.barra, "Joyas ganadas: " + p.joyas.ganadas + ", faltan " + p.joyas.faltan + " pedidos"));
+      nucleo.push(el("p", { "class": "pn-nota", texto: "Comisión en dinero: " + p.comision.dinero + " (" + p.comision.pctDinero + " %), en joyas: " + p.comision.joyas + " (" + p.comision.pctJoya + " %)" }));
     }
 
     var generar = btn(c.tieneClave ? "Renovar clave" : "Generar clave", "contorno pequeno", function () {
@@ -278,7 +278,7 @@
       if (navigator.clipboard) navigator.clipboard.writeText(valor).then(function () { copiar.textContent = "Copiada"; });
     });
     return el("div", { "class": "clave-caja" }, [
-      el("span", { "class": "pn-etiqueta", texto: "Clave nueva · se muestra una sola vez" }),
+      el("span", { "class": "pn-etiqueta", texto: "Clave nueva, se muestra una sola vez" }),
       el("code", { texto: valor }),
       copiar
     ]);
@@ -314,8 +314,8 @@
         });
         var estadoStripe = r.stripe === true ? "sí" : r.stripe === false ? "no encontrada (compruébalo a mano: Bizum, SumUp, en persona…)" : "no se pudo comprobar";
         pend.appendChild(el("div", { "class": "s-6 reveal" }, [el("div", { "class": "caja" }, [el("div", { "class": "nucleo" }, [
-          el("p", {}, [el("strong", { texto: piezasTexto(r) }), " · " + estrellas(r.estrellas) + " · " + r.fecha]),
-          el("p", { texto: "Nombre: " + r.nombre + " · Correo: " + r.correo }),
+          el("p", {}, [el("strong", { texto: piezasTexto(r) }), ", " + estrellas(r.estrellas) + ", " + r.fecha]),
+          el("p", { texto: "Nombre: " + r.nombre + ", Correo: " + r.correo }),
           el("p", { texto: "Saldrá como: " + r.autor }),
           el("p", { texto: "Compra en Stripe con ese correo: " + estadoStripe }),
           el("p", { "class": "pn-texto", texto: r.texto }),
@@ -331,7 +331,7 @@
           post("/api/admin/resenas/" + r.id + "/quitar").then(function () { refrescar("resenas"); }).catch(alertar);
         });
         pub.appendChild(el("div", { "class": "s-6 reveal" }, [el("div", { "class": "caja" }, [el("div", { "class": "nucleo" }, [
-          el("p", {}, [el("strong", { texto: r.autor }), " · " + piezasTexto(r) + " · " + estrellas(r.estrellas) + " · " + r.fecha + (r.verificada ? " · Compra verificada" : "")]),
+          el("p", {}, [el("strong", { texto: r.autor }), ", " + piezasTexto(r) + ", " + estrellas(r.estrellas) + ", " + r.fecha + (r.verificada ? ", Compra verificada" : "")]),
           el("p", { "class": "pn-texto", texto: r.texto }),
           el("div", { "class": "pn-acciones" }, [quitar])
         ])])]));
@@ -347,7 +347,7 @@
       if (!d.movimientos.length) tbody.appendChild(el("tr", {}, [el("td", { colspan: "5", texto: "Todavía no hay movimientos." })]));
       d.movimientos.forEach(function (m) {
         var nombre = m.nombre + (m.variante ? " (" + m.variante + ")" : "");
-        var canalTexto = [m.origen === "web" ? "Web" : "", m.canal].filter(Boolean).join(" · ");
+        var canalTexto = [m.origen === "web" ? "Web" : "", m.canal].filter(Boolean).join(", ");
         tbody.appendChild(el("tr", {}, [
           el("td", { texto: fecha(m.fecha) }),
           el("td", { texto: nombre }),

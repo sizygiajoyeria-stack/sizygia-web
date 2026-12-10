@@ -1,4 +1,4 @@
-// Sizygia · Progreso de la colaboradora (/mi-progreso/). Una sola vista con todo lo suyo.
+// Sizygia, Progreso de la colaboradora (/mi-progreso/). Una sola vista con todo lo suyo.
 // Usa el código y la clave que dejó acceso.js en esta pestaña. No muestra datos de compradoras.
 (function () {
   var KEY = "sizygia-afiliada";
@@ -66,7 +66,7 @@
     main.innerHTML = "";
     var cabecera = el("div", { "class": "cabecera-panel reveal" }, [
       el("div", {}, [
-        el("span", { "class": "eyebrow", texto: "Tu progreso · " + p.codigo }),
+        el("span", { "class": "eyebrow", texto: "Tu progreso, " + p.codigo }),
         el("h1", { style: "margin-top:.8rem;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1", texto: "Hola, " + p.nombre })
       ]),
       el("button", { type: "button", "class": "btn contorno pequeno", texto: "Salir", onclick: salir })
@@ -103,11 +103,11 @@
         el("span", { "class": "pn-etiqueta", texto: "Comisión" }),
         el("div", { "class": "stats" }, [
           el("div", { "class": "stat" }, [
-            el("span", { "class": "pn-etiqueta", texto: "En dinero · " + p.comision.pctDinero + " %" }),
+            el("span", { "class": "pn-etiqueta", texto: "En dinero, " + p.comision.pctDinero + " %" }),
             el("span", { "class": "stat-valor", texto: p.comision.dinero })
           ]),
           el("div", { "class": "stat" }, [
-            el("span", { "class": "pn-etiqueta", texto: "En joyas · " + p.comision.pctJoya + " %" }),
+            el("span", { "class": "pn-etiqueta", texto: "En joyas, " + p.comision.pctJoya + " %" }),
             el("span", { "class": "stat-valor", texto: p.comision.joyas })
           ])
         ]),
