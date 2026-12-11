@@ -12,6 +12,7 @@ export const AFILIADAS = {
   ELENAB: { nombre: "Elena Beltrán", activa: true },
   MERY: { nombre: "María Méndez (@merymendez.dressage)", activa: true },
   ELENAP: { nombre: "Elena Pardo", activa: true },
+  BYMARIIA: { nombre: "María Fernández (@_bymariia_)", activa: true },
 };
 
 export function normalizarAfiliada(c) {
