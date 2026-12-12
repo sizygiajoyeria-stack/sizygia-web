@@ -1,6 +1,8 @@
 // Sizygia · Códigos de colaboradoras (afiliadas).
 // Para dar de alta a alguien nuevo: añade una línea a AFILIADAS (código en MAYÚSCULAS, sin espacios).
 // Para dar de baja: pon activa: false (así sus pedidos antiguos siguen saliendo en el panel).
+// plan: "basica" (15 %/25 %, sube a 20 %/30 % con 3 ventas) o "premium" (20 %/30 % desde la primera venta
+// y una joya cada 5 ventas, como Elena Beltrán).
 //
 // Qué hace un código de afiliada:
 //   · envío gratis en cualquier pedido con alguna joya (no se gasta, sirve siempre);
@@ -9,10 +11,12 @@
 //   · el panel /afiliadas cuenta visitas por enlace, pedidos e importe de productos (base de la comisión).
 
 export const AFILIADAS = {
-  ELENAB: { nombre: "Elena Beltrán", activa: true },
-  MERY: { nombre: "María Méndez (@merymendez.dressage)", activa: true },
-  ELENAP: { nombre: "Elena Pardo", activa: true },
-  BYMARIIA: { nombre: "María Fernández (@_bymariia_)", activa: true },
+  ELENAB: { nombre: "Elena Beltrán", activa: true, plan: "premium" },
+  MERY: { nombre: "María Méndez (@merymendez.dressage)", activa: true, plan: "basica" },
+  ELENAP: { nombre: "Elena Pardo", activa: true, plan: "basica" },
+  BYMARIIA: { nombre: "María Fernández (@_bymariia_)", activa: true, plan: "basica" },
+  ANAAPARDO: { nombre: "Ana Pardo (@anaa_pardo)", activa: true, plan: "premium" },
+  GADEAA: { nombre: "Gadea Padilla (@gadea_aa)", activa: true, plan: "premium" },
 };
 
 export function normalizarAfiliada(c) {

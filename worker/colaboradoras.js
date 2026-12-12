@@ -33,7 +33,7 @@ const ESCALA_ESTANDAR = [
   { desde: 10, nombre: "Veterana" },
   { desde: 20, nombre: "Referente" },
 ];
-// Elena (ELENAB) tiene su comisión fija desde el primer pedido, así que su escala empieza por la joya.
+// Plan premium (Elena Beltrán y otras): comisión fija desde el primer pedido, así que su escala empieza por la joya.
 const ESCALA_ELENAB = [
   { desde: 0, nombre: "Iniciada" },
   { desde: 5, nombre: "En marcha" },
@@ -53,7 +53,7 @@ const DESBLOQUEOS_ELENAB = [
   { hasta: 5, texto: "Cada 5 ventas: una joya a tu elección (se repite)" },
 ];
 
-// Logros. «valor» se calcula con los datos del progreso; «soloEstandar» excluye a Elena.
+// Logros. «valor» se calcula con los datos del progreso; «soloEstandar» excluye al plan premium.
 const LOGROS = [
   { id: "primera-venta", nombre: "Primera venta", meta: 1, valor: (d) => d.pedidos },
   { id: "cinco-ventas", nombre: "Cinco ventas", meta: 5, valor: (d) => d.pedidos },
@@ -67,7 +67,7 @@ const LOGROS = [
 // `visitasPorMes`: { "AAAA-MM": n }.
 export function calcularProgreso(codigo, pagos, visitasPorMes) {
   const nombre = AFILIADAS[codigo]?.nombre || codigo;
-  const especial = codigo === "ELENAB";
+  const especial = AFILIADAS[codigo]?.plan === "premium";
   const pedidos = pagos.length;
   const productosCent = pagos.reduce((s, p) => s + (p.productos || 0), 0);
   const visitas = Object.values(visitasPorMes).reduce((s, n) => s + n, 0);
